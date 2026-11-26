@@ -66,7 +66,7 @@ const errors = {
   accountExists: () => AppError.conflict('ACCOUNT_EXISTS', 'An account with these details already exists.'),
   socialAccountNotFound: () =>
     new AppError(404, 'ACCOUNT_NOT_FOUND', 'No account is linked to this sign-in. Log in another way, then link it in Settings.'),
-  identityInUse: () => AppError.conflict('IDENTITY_IN_USE', 'That account is already linked to another ProjectX user.'),
+  identityInUse: () => AppError.conflict('IDENTITY_IN_USE', 'That account is already linked to another Tento user.'),
   noAccount: () => AppError.notFound('NO_ACCOUNT', 'No account uses these details. Check them, or create an account.'),
 };
 

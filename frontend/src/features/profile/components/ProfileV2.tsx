@@ -8,7 +8,7 @@ import { useState, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { CONFIDENCE_LABEL, overallRating, PLACEMENT_MATCHES, START_RATING, tierFor } from '@/shared/rating';
+import { CONFIDENCE_LABEL, overallRating, PLACEMENT_MATCHES, RATING_NAME, START_RATING, tierFor } from '@/shared/rating';
 import { ConfidenceLine, Diamond, RatingPill, RatingRing, TierChip, TierLadder } from '@/shared/rating/Rating';
 import { useTheme } from '@/shared/theme';
 import { Button, D, ExpandableAvatar, Icon, IconButton, initials, Notice, Sheet, T, Tap, type IconName } from '@/shared/ui';
@@ -167,7 +167,7 @@ export function SectionTitle({ title, right }: { title: string; right?: ReactNod
   );
 }
 
-/** "Ratings by sport": one chip per sport with its pill; the picked one in orange. */
+/** "Tento Rating by sport": one chip per sport with its pill; the picked one in orange. */
 export function SportChips({ sports, picked, onPick }: { sports: PlayerSport[]; picked: string | null; onPick: (slug: string) => void }) {
   const { colors } = useTheme();
   return (
@@ -177,7 +177,7 @@ export function SportChips({ sports, picked, onPick }: { sports: PlayerSport[]; 
         return (
           <Tap
             key={s.id}
-            label={`${s.name} rating`}
+            label={`${s.name} ${RATING_NAME}`}
             onPress={() => onPick(s.slug)}
             style={{
               minWidth: 100,
@@ -564,7 +564,7 @@ export function OverallCard({ sports, isMe = true }: { sports: PlayerSport[]; is
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 18, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line }}>
       <View style={{ gap: 2 }}>
         <T size={12} w={700} color={colors.muted}>
-          Overall rating
+          Overall {RATING_NAME}
         </T>
         <D size={36} lh={38}>
           {o.rating}
@@ -576,16 +576,16 @@ export function OverallCard({ sports, isMe = true }: { sports: PlayerSport[]; is
           {o.provisional ? 'Provisional · ' : ''}Across {o.sports} {o.sports === 1 ? 'sport' : 'sports'}, {o.matches} rated {o.matches === 1 ? 'match' : 'matches'}, weighted by matches played
         </T>
       </View>
-      <IconButton icon="info" label="How ratings and tiers work" size={36} iconSize={18} style={{ alignSelf: 'flex-start' }} onPress={() => setInfo(true)} />
+      <IconButton icon="info" label={`How ${RATING_NAME} and tiers work`} size={36} iconSize={18} style={{ alignSelf: 'flex-start' }} onPress={() => setInfo(true)} />
       <Sheet visible={info} onClose={() => setInfo(false)} scroll>
-        <D size={26}>Rating tiers</D>
+        <D size={26}>{RATING_NAME} tiers</D>
         <T size={14} lh={20} color={colors.muted}>
           Everyone starts at {START_RATING}. Beating stronger players moves a rating up faster; the tier follows the rating.
         </T>
         <TierLadder rating={o.rating} who={isMe ? 'You' : 'Overall'} />
         <View style={{ gap: 8 }}>
           {[
-            `Overall rating: each sport's rating weighted by how many rated matches you have played in it.`,
+            `Overall ${RATING_NAME}: each sport's rating weighted by how many rated matches you have played in it.`,
             `Your first ${PLACEMENT_MATCHES} matches in a sport are placement: that sport is provisional and left out of the overall once another sport is settled.`,
             'Ratings in each sport are kept separately; the overall is only a summary.',
           ].map((line) => (
@@ -628,7 +628,7 @@ export function SportInsightsBlock({
     <>
       <View style={{ gap: 10 }}>
         <OverallCard sports={sports} isMe={isMe} />
-        <SectionTitle title="Ratings by sport" right="Tap a sport for details" />
+        <SectionTitle title={`${RATING_NAME} by sport`} right="Tap a sport for details" />
         <SportChips sports={sports} picked={picked?.slug ?? null} onPick={onPick} />
       </View>
       {error ? <Notice tone="error" icon="alert" text={error} /> : null}
@@ -648,7 +648,7 @@ export function SportInsightsBlock({
           ) : null}
         </>
       ) : loading ? (
-        <View style={{ height: 150, borderRadius: 22, backgroundColor: colors.surface }} accessibilityLabel="Loading rating" />
+        <View style={{ height: 150, borderRadius: 22, backgroundColor: colors.surface }} accessibilityLabel={`Loading ${RATING_NAME}`} />
       ) : picked ? (
         <T size={14} color={colors.muted}>
           {CONFIDENCE_LABEL.placement}: no {picked.name.toLowerCase()} matches yet.

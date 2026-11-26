@@ -9,6 +9,7 @@ import { useProfileStore } from '@/features/profile/store/profile.store';
 import { useResource } from '@/shared/hooks/useResource';
 import { useSubmit } from '@/shared/hooks/useSubmit';
 import { useTheme } from '@/shared/theme';
+import { RATING_NAME } from '@/shared/rating';
 import { Avatar, Button, EmptyState, Header, Icon, Label, Loading, Notice, RadioCard, Row, Screen, T } from '@/shared/ui';
 import { firstName, plural, shortName } from '@/shared/utils/format';
 import { tournamentsApi } from '../api/tournaments.api';
@@ -131,7 +132,7 @@ export default function RegisterScreen() {
           {ratings.length ? (
             <Row between>
               <T size={14} color={colors.muted}>
-                {needsPartner ? 'Combined rating' : 'Rating'}
+                {needsPartner ? `Combined ${RATING_NAME}` : RATING_NAME}
               </T>
               <T size={14} w={600}>
                 {Math.round(ratings.reduce((a, b) => a + b, 0) / ratings.length)}

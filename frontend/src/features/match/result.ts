@@ -1,6 +1,7 @@
 /*
  * Design v2 result card wording (tested in result.test.ts).
  */
+import { RATING_NAME } from '@/shared/rating';
 import { firstName } from '@/shared/utils/format';
 import type { MatchView } from './types';
 
@@ -92,7 +93,7 @@ export function resultStats(
   if (run > 1) stats.push({ value: String(run), label: 'Best point run' });
   if (minor.length) stats.push({ value: String(minor[refSide] ?? 0), label: `${minorLabel} won` });
   if (segs && stats.length < 2) stats.push({ value: String(segs), label: `${segs === 1 ? majorLabel.replace(/s$/, '') : majorLabel} played` });
-  if (myDelta !== null) stats.push({ value: myDelta > 0 ? `+${myDelta}` : String(myDelta), label: 'Your rating' });
+  if (myDelta !== null) stats.push({ value: myDelta > 0 ? `+${myDelta}` : String(myDelta), label: RATING_NAME });
   else if (durationMin) stats.push({ value: String(durationMin), label: 'Minutes' });
   return stats;
 }

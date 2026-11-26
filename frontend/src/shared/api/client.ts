@@ -76,7 +76,7 @@ async function send<T>(path: string, options: RequestOptions, accessToken: strin
       signal: controller.signal,
     });
   } catch {
-    throw new ApiError(0, 'NETWORK_ERROR', "Can't reach ProjectX. Check your connection and try again.");
+    throw new ApiError(0, 'NETWORK_ERROR', "Can't reach Tento. Check your connection and try again.");
   } finally {
     clearTimeout(timeout);
   }

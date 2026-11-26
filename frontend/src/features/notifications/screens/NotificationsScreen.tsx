@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, View } from 'react-native';
+import { FlatList, RefreshControl, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { errorMessage, useResource } from '@/shared/hooks/useResource';
 import { ALERT, useTheme } from '@/shared/theme';
-import { Avatar, EmptyState, Header, Icon, type IconName, Loading, Notice, T, Tap } from '@/shared/ui';
+import { Avatar, EmptyState, Header, Icon, Loader, Loading, Notice, T, Tap, type IconName } from '@/shared/ui';
 import { formatRelativeTime } from '@/shared/utils/time';
 import { notificationsApi } from '../api/notifications.api';
 import type { AppNotification } from '../types';
@@ -117,7 +117,7 @@ export default function NotificationsScreen() {
         ListEmptyComponent={error ? undefined : <EmptyState title="No notifications yet" body="Likes, comments, new followers and posts from people you follow show up here." />}
         ListFooterComponent={
           loadingMore ? (
-            <ActivityIndicator color={colors.muted} style={{ marginVertical: 16 }} />
+            <Loader color={colors.muted} style={{ marginVertical: 16 }} />
           ) : moreError ? (
             <View style={{ paddingHorizontal: 20, paddingVertical: 8 }}>
               <Notice tone="error" icon="alert" text={moreError} />

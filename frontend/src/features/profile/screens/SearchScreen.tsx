@@ -1,13 +1,13 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 import { tournamentsApi } from '@/features/tournaments/api/tournaments.api';
 import type { TournamentListItem } from '@/features/tournaments/types';
 import { tournamentStatusLabel } from '@/features/tournaments/status';
 import { useDebounced } from '@/shared/hooks/useCountdown';
 import { useSearch } from '@/shared/hooks/useSearch';
 import { useTheme } from '@/shared/theme';
-import { Avatar, Button, Chip, EmptyState, Icon, IconButton, Label, Row, Screen, SearchField, T, Tap } from '@/shared/ui';
+import { Avatar, Button, Chip, EmptyState, Icon, IconButton, Label, Loader, Row, Screen, SearchField, T, Tap } from '@/shared/ui';
 import { dateRange } from '@/shared/utils/format';
 import { usersApi } from '../api/profile.api';
 import type { UserSummary } from '../types';
@@ -102,7 +102,7 @@ export default function SearchScreen() {
         <Chip label="Tournaments" active={tab === 'tournaments'} onPress={() => setTab('tournaments')} />
       </Row>
 
-      {loading && !users.length && !tournaments.length ? <ActivityIndicator color={colors.primary} /> : null}
+      {loading && !users.length && !tournaments.length ? <Loader color={colors.primary} /> : null}
 
       {tab === 'players' ? (
         <View>

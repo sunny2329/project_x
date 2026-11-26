@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Share, View } from 'react-native';
+import { Pressable, Share, View } from 'react-native';
 import { usersApi } from '@/features/profile/api/profile.api';
 import type { UserSummary } from '@/features/profile/types';
 import { useDebounced } from '@/shared/hooks/useCountdown';
 import { useOpened, useSearch } from '@/shared/hooks/useSearch';
 import { useTheme } from '@/shared/theme';
-import { Avatar, Button, D, Icon, type IconName, RadioDot, Row, SearchField, Segmented, Sheet, T, Tap } from '@/shared/ui';
+import { Avatar, Button, D, Icon, Loader, RadioDot, Row, SearchField, Segmented, Sheet, T, Tap, type IconName } from '@/shared/ui';
 import { shareUrl } from '../api/match.api';
 import { unitLabel } from './Scoreboard';
 import type { MatchView, ScoreSummary } from '../types';
@@ -234,7 +234,7 @@ export function AddScorerSheet({ visible, busy, onClose, onPick }: { visible: bo
       <View style={{ flexDirection: 'row' }}>
         <SearchField value={q} onChangeText={setQ} placeholder="Search by name or @username" background={colors.bg} autoFocus />
       </View>
-      {loading ? <ActivityIndicator color={colors.primary} /> : null}
+      {loading ? <Loader color={colors.primary} /> : null}
       <View>
         {users.map((u) => (
           <Tap key={u.id} label={`Add ${u.fullName} as scorer`} disabled={busy} onPress={() => onPick(u)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 }}>

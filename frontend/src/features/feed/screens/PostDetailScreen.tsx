@@ -41,7 +41,7 @@ function Actions({ post, onComment }: { post: FeedPost; onComment: () => void })
         size={40}
         radius={12}
         style={{ marginLeft: 'auto' }}
-        onPress={() => void Share.share({ message: `${shortName(post.author.fullName)} on ProjectX: ${post.content || (post.match ? resultTitle(post) : '')}` })}
+        onPress={() => void Share.share({ message: `${shortName(post.author.fullName)} on Tento: ${post.content || (post.match ? resultTitle(post) : '')}` })}
       />
     </Row>
   );

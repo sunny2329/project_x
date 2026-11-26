@@ -1,12 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, View } from 'react-native';
+import { FlatList, RefreshControl, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuthStore } from '@/features/auth/store/auth.store';
 import { useDebounced } from '@/shared/hooks/useCountdown';
 import { errorMessage, useResource } from '@/shared/hooks/useResource';
 import { useTheme } from '@/shared/theme';
-import { Avatar, Button, EmptyState, Header, Notice, Row, SearchField, Segmented, Sheet, T, Tap, TextButton } from '@/shared/ui';
+import { Avatar, Button, EmptyState, Header, Loader, Notice, Row, SearchField, Segmented, Sheet, T, Tap, TextButton } from '@/shared/ui';
 import { usersApi } from '../api/profile.api';
 import type { FollowList, FollowListUser } from '../types';
 import { FollowButton } from './SearchScreen';
@@ -138,7 +138,7 @@ export default function FollowListScreen() {
         {error || actionError ? <Notice tone="error" icon="alert" text={(actionError ?? error)!} /> : null}
       </View>
       {loading || !current ? (
-        <ActivityIndicator color={colors.muted} style={{ marginTop: 32 }} />
+        <Loader color={colors.muted} style={{ marginTop: 32 }} />
       ) : (
         <FlatList
           data={items}
@@ -146,7 +146,7 @@ export default function FollowListScreen() {
           renderItem={renderRow}
           keyboardShouldPersistTaps="handled"
           ListEmptyComponent={<EmptyState title={emptyTitle} body={emptyBody} />}
-          ListFooterComponent={loadingMore ? <ActivityIndicator color={colors.muted} style={{ marginVertical: 16 }} /> : undefined}
+          ListFooterComponent={loadingMore ? <Loader color={colors.muted} style={{ marginVertical: 16 }} /> : undefined}
           onEndReached={() => void loadMore()}
           onEndReachedThreshold={0.4}
           refreshControl={

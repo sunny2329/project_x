@@ -14,7 +14,7 @@ export function createDocsRouter(): Router {
     '/',
     swaggerUi.serve,
     swaggerUi.setup(spec, {
-      customSiteTitle: 'ProjectX API',
+      customSiteTitle: 'Tento API',
       swaggerOptions: { persistAuthorization: true, displayRequestDuration: true, tryItOutEnabled: true },
     }),
   );

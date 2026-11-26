@@ -158,6 +158,24 @@ confidence low 3–4, medium 5–14, high 15+ rated. The rules live in `backend/
 (`tierOf`, `confidenceOf`); `frontend/src/shared/rating/index.ts` mirrors them for screens that only
 have a number.
 
+**Tento brand** (since 2026-11-26, from `Tento Brand Kit.html`): the app is called **Tento** (by
+Project X). Orange `#FF5A00` (`TENTO_ORANGE`, also `BRAND` and the dark-theme `primary`) and ink
+`#0B0B0C` (`TENTO_INK`); the light theme keeps its deeper `#C2410C` primary so white button text
+stays readable. `shared/ui/Brand.tsx`: `TentoMark` (the slanted T with the ball at its foot, SVG),
+`AppIcon` (white T on an orange rounded square), `Wordmark` (TENTO in Kanit 800 italic, the O in
+orange; `onBrand` for orange fills) and `Loader` (three slanted bars in a wave, one native-driver
+loop; use it instead of `ActivityIndicator`, also inside `Button loading`). Kanit
+(`@expo-google-fonts/kanit`, `BRAND_FONT`) is for the logo and tagline only. The rating is called
+**Tento Rating** (`RATING_NAME` in `shared/rating`) wherever it is labelled. Store name `Tento`;
+slug, URL scheme `projectx`, bundle IDs and storage keys are unchanged so installs, sign-in and
+links keep working. Icons and splash images are generated from the mark (`assets/`, `public/`).
+**Splash**: the native splash is the 120 pt app icon on `#0B0B0C` (both themes). `BrandSplash`
+(`shared/ui/Splash.tsx`, rendered over the app by the root layout) starts on that same frame and
+hides the native splash on its first layout, then plays a ~1.4 s intro (ball hop, icon lifts, TENTO
+slides in, the "PLAY · COMPETE · CONNECT" band sweeps in) and fades out once the session is restored
+and fonts are in. It shows a `Loader` if start-up is slow and skips the animation with Reduce
+Motion. On web, `public/index.html`'s boot screen is the same first frame.
+
 To unpack the design: it is a bundle (`__bundler/manifest`, base64 + gzip); each page is itself a
 bundle whose `__bundler/template` holds the markup and a `DCLogic` class with the sample data.
 
@@ -603,6 +621,23 @@ Frontend (`frontend/.env`, template `frontend/.env.example`): `EXPO_PUBLIC_API_U
   the test harness must be rewritten to build an isolated copy of the `project_x` tables.
 
 ## Changelog
+
+### 2026-11-26: Tento brand, animated splash, loader, Tento Rating (uncommitted, branch `feat/design-v2`)
+- Why: the app is now **Tento** (brand kit `Tento Brand Kit.html`).
+- Frontend: new `shared/ui/Brand.tsx` (mark, app icon, wordmark, `Loader`) and `shared/ui/Splash.tsx`
+  (animated splash; root layout renders it over the app and no longer shows its own web loading
+  screen). Every `ActivityIndicator` is now `Loader`. `Wordmark` moved from `Text.tsx` to `Brand.tsx`
+  (TENTO instead of PROJECT X); the result card shows it. Brand orange `#FF5A00` (`BRAND`, dark
+  `primary`). User-facing "ProjectX" → "Tento" (share texts, guest prompt, network error, Home
+  fallback). Rating labels → "Tento Rating" (`RATING_NAME`). New dependency
+  `@expo-google-fonts/kanit`. All icons regenerated; `app.config.ts` name `Tento`, splash on `#0B0B0C`
+  in both themes, Android adaptive icon on orange; PWA manifest / index.html renamed. Tests:
+  `shared/ui/Splash.test.tsx` (wordmark, loader, splash timing, Reduce Motion, unmount).
+- Backend: SMS code text, "identity in use" error, Swagger title and the public share pages say Tento
+  (TENTO wordmark in Kanit, orange `#FF5A00` in dark mode).
+- Not changed on purpose: bundle IDs, slug, URL scheme, storage keys, API paths, the `projectx`
+  database. The native splash only shows the new image after a new native build (EAS); web and the
+  JS splash update on the next export.
 
 ### 2026-11-20: Design v2 started; rating scale 1500; profile v2 (branch `feat/design-v2`)
 - Why: new design (`Project X App Design.html`, 19 screens) with a per-sport rating system and an

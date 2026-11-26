@@ -189,7 +189,7 @@ export default function PlayerProfileScreen() {
         <T size={17} w={700}>
           {u.fullName}
         </T>
-        <Button label="Share profile" variant="raised" icon="share" onPress={() => void Share.share({ message: `${u.fullName} (@${u.username}) on ProjectX` })} />
+        <Button label="Share profile" variant="raised" icon="share" onPress={() => void Share.share({ message: `${u.fullName} (@${u.username}) on Tento` })} />
         <Button
           label={copied ? 'Copied' : `Copy @${u.username}`}
           variant="raised"

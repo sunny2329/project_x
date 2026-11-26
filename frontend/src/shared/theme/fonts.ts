@@ -1,4 +1,5 @@
 import { BarlowCondensed_500Medium, BarlowCondensed_600SemiBold, BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed';
+import { Kanit_600SemiBold, Kanit_800ExtraBold_Italic } from '@expo-google-fonts/kanit';
 import { DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold } from '@expo-google-fonts/dm-sans';
 
 /** Loaded once in the root layout (useFonts). Design v2: Barlow Condensed (display) + DM Sans (body). */
@@ -10,7 +11,12 @@ export const FONT_ASSETS = {
   DMSans_500Medium,
   DMSans_600SemiBold,
   DMSans_700Bold,
+  Kanit_600SemiBold,
+  Kanit_800ExtraBold_Italic,
 };
+
+/** Tento brand kit: the TENTO wordmark (Kanit 800 italic) and the tagline (Kanit 600). Logo use only. */
+export const BRAND_FONT = { wordmark: 'Kanit_800ExtraBold_Italic', tagline: 'Kanit_600SemiBold' } as const;
 
 export type BodyWeight = 400 | 500 | 600 | 700 | 800;
 /** 500 / 600 / 700 are Barlow's own weights; 800 and 900 (older call sites) render as 700. */

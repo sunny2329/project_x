@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 import { errorMessage } from '@/shared/hooks/useResource';
 import { useOpened } from '@/shared/hooks/useSearch';
 import { useTheme, withAlpha } from '@/shared/theme';
-import { Avatar, Badge, Button, Icon, IconButton, Notice, Row, Sheet, sportIcon, T, Tap } from '@/shared/ui';
+import { Avatar, Badge, Button, Icon, IconButton, Loader, Notice, Row, Sheet, sportIcon, T, Tap } from '@/shared/ui';
 import { plural } from '@/shared/utils/format';
 import { teamsApi } from '../api/teams.api';
 import type { TeamDetail, TeamRecord, TeamSummary } from '../types';
@@ -134,7 +134,7 @@ export function TeamPickerSheet({
         <IconButton icon="close" label="Close" tone="raised" size={40} radius={20} onPress={onClose} />
       </Row>
       {error ? <Notice tone="error" icon="alert" text={error} /> : null}
-      {teams === null && !error ? <ActivityIndicator color={colors.muted} /> : null}
+      {teams === null && !error ? <Loader color={colors.muted} /> : null}
       {teams?.map((t) => (
         <View key={t.id} style={{ opacity: opening && opening !== t.id ? 0.5 : 1 }}>
           <TeamRow team={t} onPress={() => (opening ? undefined : void pick(t))} />

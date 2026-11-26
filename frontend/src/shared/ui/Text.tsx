@@ -53,13 +53,3 @@ export function Label({ children, color, style }: { children: React.ReactNode; c
     </T>
   );
 }
-
-/** PROJECT<X>: the wordmark, X in the accent colour. */
-export function Wordmark({ size = 24 }: { size?: number }) {
-  const { colors } = useTheme();
-  return (
-    <D size={size} ls={0.04} accessibilityRole="header" accessibilityLabel="ProjectX">
-      PROJECT<D size={size} color={colors.accentText}>X</D>
-    </D>
-  );
-}

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, type PressableProps, type ViewStyle } from 'react-native';
+import { Pressable, type PressableProps, type ViewStyle } from 'react-native';
 import { textOn, useTheme } from '@/shared/theme';
+import { Loader } from './Brand';
 import { Icon, type IconName } from './Icon';
 import { T } from './Text';
 
@@ -85,7 +86,7 @@ export function Button({
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={fg} />
+        <Loader size="sm" color={fg} />
       ) : (
         <>
           {icon ? <Icon name={icon} size={18} color={fg} /> : null}

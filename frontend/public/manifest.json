@@ -1,13 +1,13 @@
 {
-  "name": "ProjectX",
-  "short_name": "ProjectX",
+  "name": "Tento",
+  "short_name": "Tento",
   "description": "Score matches live, run tournaments and follow your friends' games.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0B0B0B",
+  "background_color": "#0B0B0C",
   "theme_color": "#0B0B0B",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

@@ -70,7 +70,7 @@ export default function ProfileScreen() {
       <ProfileHero
         title="Profile"
         actions={[
-          { icon: 'upload', label: 'Share profile card', onPress: () => void Share.share({ message: `${profile.user.fullName} (@${username}) on ProjectX` }) },
+          { icon: 'upload', label: 'Share profile card', onPress: () => void Share.share({ message: `${profile.user.fullName} (@${username}) on Tento` }) },
           { icon: 'gear', label: 'Settings', onPress: () => router.push('/settings') },
         ]}
         user={{ id: profile.user.id, fullName: profile.user.fullName, username, photoUrl: profile.photoUrl, city: profile.city, handedness: profile.handedness, bio: profile.bio }}

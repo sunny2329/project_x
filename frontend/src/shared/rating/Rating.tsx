@@ -9,7 +9,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { useTheme } from '@/shared/theme';
 import { D, T } from '@/shared/ui/Text';
 import type { Confidence } from '@/features/profile/types';
-import { CONFIDENCE_BARS, CONFIDENCE_LABEL, TIERS, tierFor, tierLevel } from './index';
+import { CONFIDENCE_BARS, CONFIDENCE_LABEL, RATING_NAME, TIERS, tierFor, tierLevel } from './index';
 
 /** The tier diamond (◆), filled with the current text colour. */
 export function Diamond({ size = 10, color }: { size?: number; color: string }) {
@@ -199,7 +199,7 @@ export function RatingPill({
   return (
     <View
       style={[base, { backgroundColor: onAccent ? 'rgba(255,255,255,0.18)' : colors.accentSoft }]}
-      accessibilityLabel={`Rating ${r}${delta > 0 ? ', rising' : delta < 0 ? ', falling' : ''}`}
+      accessibilityLabel={`${RATING_NAME} ${r}${delta > 0 ? ', rising' : delta < 0 ? ', falling' : ''}`}
     >
       <Diamond size={Math.round(size * 0.53)} color={fg} />
       <D size={size} lh={size * 1.2} color={fg}>

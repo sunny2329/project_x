@@ -17,9 +17,9 @@ export function publicPage(title: string, kind: 'match' | 'tournament' | 'missin
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(title)} · ProjectX</title>
+<title>${escapeHtml(title)} · Tento</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&family=Kanit:ital,wght@1,800&display=swap">
 <style>
   :root { --page:#FFFFFF; --surface:#F7F4F1; --card:#FFFFFF; --line:#EAE3DC; --hair:#F1E8E0; --ink:#17120E; --sub:#6B6158; --dim:#9A8F85;
           --primary:#C2410C; --onPrimary:#FFFFFF; --accent:#C2410C; --accentSoft:#FDEBDF; --accentText:#9A3412;
@@ -28,7 +28,7 @@ export function publicPage(title: string, kind: 'match' | 'tournament' | 'missin
           --bg:#17120E; --fg:#F5EFE9; --muted:#A69B91; color-scheme: light dark; }
   @media (prefers-color-scheme: dark) {
     :root { --page:#0A0908; --surface:#151210; --card:#1B1714; --line:#2E2722; --hair:#2A231E; --ink:#F5EFE9; --sub:#A69B91; --dim:#7D736A;
-            --primary:#EA580C; --onPrimary:#0A0908; --accent:#EA580C; --accentSoft:#3A1C0C; --accentText:#FDBA8C;
+            --primary:#FF5A00; --onPrimary:#0A0908; --accent:#FF5A00; --accentSoft:#3A1C0C; --accentText:#FDBA8C;
             --hero:#1D1814; --onHero:#F5EFE9; --heroMuted:#A69B91; --heroLine:#2E2722;
             --live:#F87171; --liveBg:#3A1414; --liveText:#FCA5A5; --good:#9BD88A; --goodBg:#17301A; --bad:#FFB49E;
             --bg:#1B1714; --fg:#F5EFE9; --muted:#A69B91; }
@@ -38,7 +38,7 @@ export function publicPage(title: string, kind: 'match' | 'tournament' | 'missin
   a { color: inherit; text-decoration: none; }
   .d { font-family: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif; font-weight:700; }
   header { display:flex; align-items:center; gap:12px; max-width:560px; margin:0 auto; padding:18px 20px 4px; }
-  header .brand { font-size:24px; letter-spacing:.02em; color:var(--accent); }
+  header .brand { font-family:'Kanit', 'Arial Black', sans-serif; font-style:italic; font-weight:800; font-size:24px; letter-spacing:-.01em; color:var(--ink); } header .brand b { font-weight:800; color:#FF5A00; }
   header .url { flex:1; }
   .pill { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:99px; font-size:12px; font-weight:700; }
   .pill.live { background:var(--liveBg); color:var(--liveText); } .pill.live i { width:6px; height:6px; border-radius:3px; background:var(--live); }
@@ -113,7 +113,7 @@ export function publicPage(title: string, kind: 'match' | 'tournament' | 'missin
 </head>
 <body>
 <header>
-  <span class="d brand">PROJECT X</span>
+  <span class="brand" aria-label="Tento">TENT<b>O</b></span>
   <span class="url"></span>
   <span id="status"></span>
   <a id="open" href="${APP_LINK}" hidden></a>
@@ -170,7 +170,7 @@ ${SCORE_HELPERS_JS}
       const w = s.winnerSideIndex;
       const live = m.status === 'live';
       const title = live ? names.join(' v ') : w !== null && w !== undefined ? names[w] + ' beat ' + names[1 - w] : names.join(' v ');
-      document.title = title + ' · ProjectX';
+      document.title = title + ' · Tento';
       document.getElementById('open').href = APP + 'match/' + m.id;
       statusEl.innerHTML = live ? '<span class="pill live"><i></i>LIVE</span>' : '<span class="pill done">' + (m.status === 'completed' ? 'FINAL' : esc(String(m.status).toUpperCase())) + '</span>';
       const overs = s.scoringModel === 'overs';
@@ -224,9 +224,9 @@ ${SCORE_HELPERS_JS}
         '</div>' +
         '<div class="hero">' + row(0) + row(1) + '</div>' + callout + panel +
         '<div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">' +
-          (t && t.slug ? '<a class="go" href="/t/' + esc(t.slug) + '">See the full draw</a>' : '<a class="go" href="' + APP + 'match/' + esc(m.id) + '">Open in Project X</a>') +
+          (t && t.slug ? '<a class="go" href="/t/' + esc(t.slug) + '">See the full draw</a>' : '<a class="go" href="' + APP + 'match/' + esc(m.id) + '">Open in Tento</a>') +
           '<div class="row2"><button class="btn" id="copy">Copy link</button><button class="btn" id="wa">WhatsApp</button></div>' +
-          '<span class="foot">Score your own matches free with Project X</span></div>';
+          '<span class="foot">Score your own matches free with Tento</span></div>';
       document.getElementById('copy').onclick = copyLink;
       document.getElementById('wa').onclick = () => whatsapp(title + ' ' + s.headline);
       if (live) poll(showMatch, 3000);
@@ -297,7 +297,7 @@ ${SCORE_HELPERS_JS}
   async function showTournament() {
     try {
       const { tournament: t } = await get('/tournaments/' + key);
-      document.title = t.name + ' · ProjectX';
+      document.title = t.name + ' · Tento';
       document.getElementById('open').href = APP + 'tournaments/' + t.id;
       if (!document.querySelector('nav.tn')) {
         document.querySelector('header').insertAdjacentHTML('afterend', '<nav class="tn"><a href="#draws">Draws</a><a href="#schedule">Schedule</a><a class="app" href="' + APP + 'tournaments/' + t.id + '">Get the app</a></nav>');
@@ -330,7 +330,7 @@ ${SCORE_HELPERS_JS}
         html += '<h2 id="schedule">Up next</h2><div>' + upcoming.map((f) => '<div class="next"><span class="d tm">' + esc(clock(f.scheduledAt).replace(/\s?[AP]M$/i, '')) + '</span><div><div class="w">' + entryName(f, 0) + ' vs ' + entryName(f, 1) + '</div><div class="s">' +
           esc([f.event.sport && f.event.sport.name, f.event.name, f.groupName || f.roundName, f.court && f.court.name].filter(Boolean).join(' · ')) + '</div></div></div>').join('') + '</div>';
       }
-      html += '<p class="foot">Scores update live, point by point.</p><a class="go" href="' + APP + '">Run your own tournament free with Project X</a>';
+      html += '<p class="foot">Scores update live, point by point.</p><a class="go" href="' + APP + '">Run your own tournament free with Tento</a>';
       app.innerHTML = html;
       app.querySelectorAll('[data-ev]').forEach((b) => b.addEventListener('click', () => { selected = b.dataset.ev; showTournament(); }));
       poll(showTournament, liveNow.length ? 5000 : 30000);

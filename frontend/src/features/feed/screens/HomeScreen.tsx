@@ -1,6 +1,6 @@
 import { router, useFocusEffect, useScrollToTop } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, View } from 'react-native';
+import { FlatList, RefreshControl, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuthStore } from '@/features/auth/store/auth.store';
 import { matchApi } from '@/features/match/api/match.api';
@@ -8,7 +8,7 @@ import { notificationsApi } from '@/features/notifications/api/notifications.api
 import type { MatchCard, MatchView } from '@/features/match/types';
 import { useResource } from '@/shared/hooks/useResource';
 import { ALERT, useTheme } from '@/shared/theme';
-import { Button, D, EmptyState, Icon, IconButton, Notice, T, Tap, TextButton } from '@/shared/ui';
+import { Button, D, EmptyState, Icon, IconButton, Loader, Notice, T, Tap, TextButton } from '@/shared/ui';
 import { firstName, plural } from '@/shared/utils/format';
 import { profileApi } from '@/features/profile/api/profile.api';
 import { tournamentsApi } from '@/features/tournaments/api/tournaments.api';
@@ -97,7 +97,7 @@ export default function HomeScreen() {
             {greeting()}
           </T>
           <D size={30} lh={30} numberOfLines={1}>
-            {me?.fullName ?? 'ProjectX'}
+            {me?.fullName ?? 'Tento'}
           </D>
         </View>
         <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -223,7 +223,7 @@ export default function HomeScreen() {
         )}
         ListEmptyComponent={
           !feed.loaded ? (
-            <ActivityIndicator color={colors.primary} style={{ marginTop: 40 }} />
+            <Loader color={colors.primary} style={{ marginTop: 40 }} />
           ) : feed.error ? (
             <View style={{ paddingHorizontal: 20 }}>
               <Notice tone="error" icon="alert" text={feed.error} />
@@ -236,7 +236,7 @@ export default function HomeScreen() {
             />
           )
         }
-        ListFooterComponent={feed.loadingMore ? <ActivityIndicator color={colors.muted} style={{ marginVertical: 16 }} /> : undefined}
+        ListFooterComponent={feed.loadingMore ? <Loader color={colors.muted} style={{ marginVertical: 16 }} /> : undefined}
         onEndReached={() => void feed.loadMore()}
         onEndReachedThreshold={0.4}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void pull()} tintColor={colors.muted} />}

@@ -1106,7 +1106,7 @@ export function buildOpenApiSpec(serverUrl?: string): Schema {
   return {
     openapi: '3.1.0',
     info: {
-      title: 'ProjectX API',
+      title: 'Tento API',
       version: '0.1.0',
       description: [
         'Racket-sports friendly matches, tournaments, profiles, feed and chat.',

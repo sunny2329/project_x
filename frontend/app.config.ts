@@ -1,7 +1,8 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
-const BACKGROUND_DARK = '#0B0B0B';
-const BACKGROUND_LIGHT = '#FFFFFF';
+// Tento brand kit: the logo is drawn on near-black, so the splash is the same in both themes.
+const BRAND_INK = '#0B0B0C';
+const BRAND_ORANGE = '#FF5A00';
 
 // Build-time only (not bundled into JS): reversed iOS OAuth client ID, e.g.
 // com.googleusercontent.apps.1234-abcd. The Google Sign-In plugin is only needed for iOS.
@@ -9,7 +10,8 @@ const googleIosUrlScheme = process.env.GOOGLE_IOS_URL_SCHEME;
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: 'ProjectX',
+  // Store name. slug / scheme / bundle IDs stay "projectx": changing them would break installs, sign-in and links.
+  name: 'Tento',
   slug: 'project-x',
   scheme: 'projectx',
   version: '0.1.0',
@@ -24,7 +26,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   android: {
     package: 'com.projectx.app',
     adaptiveIcon: {
-      backgroundColor: BACKGROUND_DARK,
+      backgroundColor: BRAND_ORANGE,
       foregroundImage: './assets/android-icon-foreground.png',
       backgroundImage: './assets/android-icon-background.png',
       monochromeImage: './assets/android-icon-monochrome.png',
@@ -46,10 +48,12 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-splash-screen',
       {
+        // Must match SPLASH_ICON in src/shared/ui/Splash.tsx: the animated splash starts from this exact frame.
         image: './assets/splash-icon.png',
         imageWidth: 120,
-        backgroundColor: BACKGROUND_LIGHT,
-        dark: { backgroundColor: BACKGROUND_DARK },
+        resizeMode: 'contain',
+        backgroundColor: BRAND_INK,
+        dark: { backgroundColor: BRAND_INK },
       },
     ],
     ...(googleIosUrlScheme

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { env } from '@/shared/config/env';
 import { useDebounced } from '@/shared/hooks/useCountdown';
 import { useOpened, useSearch } from '@/shared/hooks/useSearch';
 import { useTheme } from '@/shared/theme';
-import { Avatar, Button, Field, IconButton, PhonePrefix, Row, SearchField, Sheet, T, Tap } from '@/shared/ui';
+import { Avatar, Button, Field, IconButton, Loader, PhonePrefix, Row, SearchField, Sheet, T, Tap } from '@/shared/ui';
 import { firstName } from '@/shared/utils/format';
 import { isValidPhone, normalizePhone } from '@/shared/utils/phone';
 import { matchApi } from '../api/match.api';
@@ -85,7 +85,7 @@ export function AddPlayerSheet({
               Recent guests
             </T>
           ) : null}
-          {searching && !shown.length ? <ActivityIndicator color={colors.primary} /> : null}
+          {searching && !shown.length ? <Loader color={colors.primary} /> : null}
           {shown.map((p) => {
             const o = optionFor(p.key);
             const sub = o ? [o.username ? `@${o.username}` : 'Guest', o.rating ? `${sportName} ${Math.round(o.rating)}` : null].filter(Boolean).join(' · ') : 'Guest';
@@ -118,7 +118,7 @@ export function AddPlayerSheet({
         <View style={{ gap: 12, padding: 16, borderRadius: 18, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.line }}>
           <View style={{ gap: 4 }}>
             <T size={15} w={700}>
-              Not on ProjectX? Add a guest
+              Not on Tento? Add a guest
             </T>
             <T size={13} lh={19} color={colors.muted}>
               Add their number and the match moves to their profile when they join.

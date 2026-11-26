@@ -75,7 +75,7 @@ describe('stats', () => {
     expect(resultStats(m, 0, 18, 42)).toEqual([
       { value: '3', label: 'Best point run' },
       { value: '29', label: 'Points won' },
-      { value: '+18', label: 'Your rating' },
+      { value: '+18', label: 'Tento Rating' },
     ]);
   });
   it('falls back to games played and minutes', () => {
@@ -84,6 +84,6 @@ describe('stats', () => {
       { value: '3', label: 'Games played' },
       { value: '42', label: 'Minutes' },
     ]);
-    expect(resultStats(match(), 0, -7, null).at(-1)).toEqual({ value: '-7', label: 'Your rating' });
+    expect(resultStats(match(), 0, -7, null).at(-1)).toEqual({ value: '-7', label: 'Tento Rating' });
   });
 });

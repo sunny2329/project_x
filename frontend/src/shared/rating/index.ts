@@ -5,6 +5,9 @@
  */
 import type { Confidence, TierKey } from '@/features/profile/types';
 
+/** The rating's name everywhere it's labelled (Tento brand). */
+export const RATING_NAME = 'Tento Rating';
+
 export const START_RATING = 1500;
 export const PLACEMENT_MATCHES = 3;
 

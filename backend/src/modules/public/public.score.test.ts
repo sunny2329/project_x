@@ -50,6 +50,6 @@ describe('public scoreboard helpers', () => {
     expect(PUBLIC_PAGE_SCRIPT).toContain('function latestPoints');
     const html = publicPage('A <b> v B', 'match', 'tok');
     expect(html).toContain('Barlow+Condensed');
-    expect(html).toContain('A &lt;b&gt; v B · ProjectX');
+    expect(html).toContain('A &lt;b&gt; v B · Tento');
   });
 });

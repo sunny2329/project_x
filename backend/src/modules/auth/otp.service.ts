@@ -35,7 +35,7 @@ export class OtpService {
         expiresAt: new Date(Date.now() + OTP_TTL_MS),
       });
     });
-    await this.deps.sms.send(toE164(phone), `${code} is your ProjectX verification code. It expires in 10 minutes.`);
+    await this.deps.sms.send(toE164(phone), `${code} is your Tento verification code. It expires in 10 minutes.`);
   }
 
   /** Consumes the code when correct. Every wrong guess counts towards the code's `max_attempts`. */

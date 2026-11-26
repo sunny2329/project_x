@@ -111,7 +111,7 @@ export const darkPalette: Palette = {
   soft: '#D8D1CA',
   muted: '#A69B91',
   faint: '#7D756E',
-  primary: '#EA580C',
+  primary: '#FF5A00',
   onPrimary: '#0A0908',
   accentText: '#FDBA8C',
   accentDeep: '#1F1209',
@@ -218,8 +218,12 @@ export const lightPalette: Palette = {
   nav: '#FFFFFF',
 };
 
-/** The one brand orange (design v2). Every sport uses it; sports are told apart by name and icon. */
-export const BRAND = '#EA580C';
+/** Tento brand kit ("Tento Brand Kit.html"): the orange and the near-black the logo is drawn in. */
+export const TENTO_ORANGE = '#FF5A00';
+export const TENTO_INK = '#0B0B0C';
+
+/** The one brand orange (Tento). Every sport uses it; sports are told apart by name and icon. */
+export const BRAND = TENTO_ORANGE;
 
 /** Each sport's colour: all the brand orange in design v2 (the API's accentColor is mapped to it too). */
 export const SPORT_COLORS: Record<string, string> = {

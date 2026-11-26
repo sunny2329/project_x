@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Image, Pressable, View, type ViewStyle } from 'react-native';
+import { Image, Pressable, View, type ViewStyle } from 'react-native';
 import { env } from '@/shared/config/env';
 import { avatarTone, useTheme } from '@/shared/theme';
+import { Loader } from './Brand';
 import { Icon } from './Icon';
 import { D, T } from './Text';
 
@@ -169,7 +170,7 @@ export function Loading() {
   const { colors } = useTheme();
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg, padding: 40 }}>
-      <ActivityIndicator color={colors.primary} />
+      <Loader color={colors.primary} />
     </View>
   );
 }

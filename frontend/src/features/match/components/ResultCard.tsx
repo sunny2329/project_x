@@ -6,7 +6,7 @@ import { router } from 'expo-router';
 import { Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, withAlpha } from '@/shared/theme';
-import { Badge, Button, D, Icon, IconButton, Screen, T, Tap } from '@/shared/ui';
+import { Badge, Button, D, Icon, IconButton, Screen, T, Tap, Wordmark } from '@/shared/ui';
 import { firstName } from '@/shared/utils/format';
 import { shareUrl } from '../api/match.api';
 import { ratingRows, resultHeadline, resultKicker, resultStats, unratedReason } from '../result';
@@ -42,10 +42,10 @@ export function ResultCardScreen({
   const url = shareUrl(m);
 
   const shareCard = () =>
-    void Share.share({ message: `${head.title}${head.score ? ` ${head.score}` : ''}: ${m.sides.map((_, i) => sideLabel(m, i, true)).join(' vs ')} (${m.score.headline}) · ${m.sport.name} on ProjectX\n${url}`, url }).catch(() => undefined);
+    void Share.share({ message: `${head.title}${head.score ? ` ${head.score}` : ''}: ${m.sides.map((_, i) => sideLabel(m, i, true)).join(' vs ')} (${m.score.headline}) · ${m.sport.name} on Tento\n${url}`, url }).catch(() => undefined);
   const invite = (name: string) =>
     void Share.share({
-      message: `${firstName(name)}, our ${m.sport.name.toLowerCase()} match is on ProjectX (${m.score.headline}). Join with your phone number and it becomes yours: stats and rating start counting from today.\n${url}`,
+      message: `${firstName(name)}, our ${m.sport.name.toLowerCase()} match is on Tento (${m.score.headline}). Join with your phone number and it becomes yours: stats and rating start counting from today.\n${url}`,
       url,
     }).catch(() => undefined);
 
@@ -74,9 +74,7 @@ export function ResultCardScreen({
           <T size={11} w={700} ls={0.08} color={colors.onHero} flex numberOfLines={1}>
             {resultKicker(m)}
           </T>
-          <D size={16} color={colors.onHero}>
-            PROJECT X
-          </D>
+          <Wordmark size={16} onBrand />
         </View>
         <View>
           <D size={56} lh={56} color={colors.onHero} numberOfLines={2}>
