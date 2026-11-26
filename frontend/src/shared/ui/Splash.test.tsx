@@ -108,9 +108,11 @@ describe('BrandSplash', () => {
   it('plays the whole intro even when the app is ready at once, then fades out and calls onDone once', async () => {
     const onDone = jest.fn();
     const s = await mount(<BrandSplash fontsReady appReady onDone={onDone} />);
-    await advance(1000);
-    expect(onDone).not.toHaveBeenCalled();
+    // Under jest, native-driver animations finish at once and only delays take time: the staggered
+    // starts end at 1.35 s, then the 0.8 s hold. Without the hold it would be gone by 1.4 s.
     await advance(2000);
+    expect(onDone).not.toHaveBeenCalled();
+    await advance(600);
     expect(onDone).toHaveBeenCalledTimes(1);
     await s.unmount();
   });
@@ -118,7 +120,7 @@ describe('BrandSplash', () => {
   it('holds on the logo (with a loader after a moment) until the app is ready', async () => {
     const onDone = jest.fn();
     const s = await mount(<BrandSplash fontsReady appReady={false} onDone={onDone} />);
-    await advance(3000);
+    await advance(4000);
     expect(onDone).not.toHaveBeenCalled();
     expect(s.byLabel('Loading').length).toBe(1);
     await s.rerender(<BrandSplash fontsReady appReady onDone={onDone} />);
@@ -132,7 +134,7 @@ describe('BrandSplash', () => {
     jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
     const onDone = jest.fn();
     const s = await mount(<BrandSplash fontsReady appReady onDone={onDone} />);
-    await advance(450);
+    await advance(800);
     expect(onDone).toHaveBeenCalledTimes(1);
     await s.unmount();
   });
@@ -141,7 +143,7 @@ describe('BrandSplash', () => {
     jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockRejectedValue(new Error('unavailable'));
     const onDone = jest.fn();
     const s = await mount(<BrandSplash fontsReady appReady onDone={onDone} />);
-    await advance(3000);
+    await advance(4500);
     expect(onDone).toHaveBeenCalledTimes(1);
     await s.unmount();
   });

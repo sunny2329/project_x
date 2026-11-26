@@ -2,9 +2,11 @@
  * The animated Tento splash. It takes over from the native splash on its first frame (same black
  * screen, same 120 pt icon in the middle), so the handoff can't be seen. Then the ball hops off the T
  * and bounces back, the icon lifts, TENTO slides in and the orange tagline band sweeps in from the
- * right, like the brand sheet. Once the app is ready, the splash fades and zooms away to show it.
+ * right, like the brand sheet. The finished logo then holds for a moment, and once the app is
+ * ready the splash slowly fades and zooms away to show it.
  *
- * About 1.4 s on a cold start. With Reduce Motion on, it skips the animation and just fades out.
+ * About 3.4 s on a cold start (2 s of animation, 0.8 s hold, 0.6 s fade). With Reduce Motion on, it
+ * skips the animation and just fades out.
  */
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -24,6 +26,9 @@ const BALL_X = SPLASH_ICON * 0.1 + ((MARK_BALL.cx - TAN12 * MARK_BALL.cy + 17) *
 const BALL_Y = SPLASH_ICON * 0.1 + (MARK_BALL.cy * 0.8 * SPLASH_ICON) / 200 - BALL_D / 2;
 
 const ease = Easing.out(Easing.cubic);
+/** How long the finished logo stays up before the splash may leave. */
+const HOLD_MS = 800;
+const EXIT_MS = 600;
 const run = (v: Animated.Value, toValue: number, duration: number, easing = ease, delay = 0) => Animated.timing(v, { toValue, duration, easing, delay, useNativeDriver: true });
 
 export function BrandSplash({ fontsReady, appReady, onDone }: { fontsReady: boolean; appReady: boolean; onDone: () => void }) {
@@ -48,11 +53,14 @@ export function BrandSplash({ fontsReady, appReady, onDone }: { fontsReady: bool
           setIntroDone(true);
           return;
         }
-        intro = Animated.parallel([
-          Animated.sequence([run(ball, 1, 260, Easing.out(Easing.quad), 120), run(ball, 0, 560, Easing.bounce)]),
-          run(lift, 1, 560, ease, 520),
-          run(word, 1, 460, ease, 720),
-          run(tag, 1, 480, ease, 940),
+        intro = Animated.sequence([
+          Animated.parallel([
+            Animated.sequence([run(ball, 1, 380, Easing.out(Easing.quad), 150), run(ball, 0, 760, Easing.bounce)]),
+            run(lift, 1, 800, ease, 700),
+            run(word, 1, 650, ease, 1000),
+            run(tag, 1, 650, ease, 1350),
+          ]),
+          Animated.delay(HOLD_MS),
         ]);
         intro.start(({ finished }) => finished && setIntroDone(true));
       });
@@ -71,7 +79,7 @@ export function BrandSplash({ fontsReady, appReady, onDone }: { fontsReady: bool
 
   useEffect(() => {
     if (!introDone || !appReady) return;
-    const out = run(exit, 1, 380, Easing.in(Easing.quad));
+    const out = run(exit, 1, EXIT_MS, Easing.inOut(Easing.quad));
     out.start(({ finished }) => finished && onDone());
     return () => out.stop();
   }, [introDone, appReady, exit, onDone]);
@@ -97,7 +105,7 @@ export function BrandSplash({ fontsReady, appReady, onDone }: { fontsReady: bool
         </Svg>
       </Animated.View>
 
-      <Animated.View style={[StyleSheet.absoluteFill, styles.center, { transform: [{ scale: exit.interpolate({ inputRange: [0, 1], outputRange: [1, 1.14] }) }] }]}>
+      <Animated.View style={[StyleSheet.absoluteFill, styles.center, { transform: [{ scale: exit.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] }) }] }]}>
         <Animated.View
           style={{
             transform: [{ translateY: lift.interpolate({ inputRange: [0, 1], outputRange: [0, -52] }) }, { scale: lift.interpolate({ inputRange: [0, 1], outputRange: [1, 0.78] }) }],

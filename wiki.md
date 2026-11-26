@@ -171,9 +171,9 @@ slug, URL scheme `projectx`, bundle IDs and storage keys are unchanged so instal
 links keep working. Icons and splash images are generated from the mark (`assets/`, `public/`).
 **Splash**: the native splash is the 120 pt app icon on `#0B0B0C` (both themes). `BrandSplash`
 (`shared/ui/Splash.tsx`, rendered over the app by the root layout) starts on that same frame and
-hides the native splash on its first layout, then plays a ~1.4 s intro (ball hop, icon lifts, TENTO
-slides in, the "PLAY · COMPETE · CONNECT" band sweeps in) and fades out once the session is restored
-and fonts are in. It shows a `Loader` if start-up is slow and skips the animation with Reduce
+hides the native splash on its first layout, then plays a ~2 s intro (ball hop, icon lifts, TENTO
+slides in, the "PLAY · COMPETE · CONNECT" band sweeps in), holds the finished logo 0.8 s and slowly
+fades out (0.6 s) once the session is restored and fonts are in: ~3.4 s on a cold start. It shows a `Loader` if start-up is slow and skips the animation with Reduce
 Motion. On web, `public/index.html`'s boot screen is the same first frame.
 
 To unpack the design: it is a bundle (`__bundler/manifest`, base64 + gzip); each page is itself a
@@ -622,7 +622,7 @@ Frontend (`frontend/.env`, template `frontend/.env.example`): `EXPO_PUBLIC_API_U
 
 ## Changelog
 
-### 2026-11-26: Tento brand, animated splash, loader, Tento Rating (uncommitted, branch `feat/design-v2`)
+### 2026-11-26: Tento brand, animated splash, loader, Tento Rating (main `b3605e1`)
 - Why: the app is now **Tento** (brand kit `Tento Brand Kit.html`).
 - Frontend: new `shared/ui/Brand.tsx` (mark, app icon, wordmark, `Loader`) and `shared/ui/Splash.tsx`
   (animated splash; root layout renders it over the app and no longer shows its own web loading
@@ -638,6 +638,9 @@ Frontend (`frontend/.env`, template `frontend/.env.example`): `EXPO_PUBLIC_API_U
 - Not changed on purpose: bundle IDs, slug, URL scheme, storage keys, API paths, the `projectx`
   database. The native splash only shows the new image after a new native build (EAS); web and the
   JS splash update on the next export.
+- Released: fast-forwarded into `main` and pushed (Render redeployed the API: Swagger says "Tento
+  API"); `npm run web:deploy` run, https://radsadi26-project-x.expo.app serves Tento; EAS Android
+  `preview` build (versionCode 5) queued: build `3d28d283-b6ca-4b52-a8dc-b91755fc3ac1`.
 
 ### 2026-11-20: Design v2 started; rating scale 1500; profile v2 (branch `feat/design-v2`)
 - Why: new design (`Project X App Design.html`, 19 screens) with a per-sport rating system and an
