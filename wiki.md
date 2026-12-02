@@ -622,7 +622,7 @@ Frontend (`frontend/.env`, template `frontend/.env.example`): `EXPO_PUBLIC_API_U
 
 ## Changelog
 
-### 2026-12-02: Manual seeding when making a draw (branch `feat/design-v2`, uncommitted)
+### 2026-12-02: Manual seeding when making a draw (main `742ab41`)
 - Why: organizers wanted to pick seeds themselves before making the draw.
 - Backend: `PUT /tournament-events/:id/seeds` (`setSeedsSchema`, `TournamentsService.setSeeds`) sets
   every seed in one transaction, so seeds can be swapped without breaking the one-seed-per-number rule.
@@ -632,6 +632,9 @@ Frontend (`frontend/.env`, template `frontend/.env.example`): `EXPO_PUBLIC_API_U
   tap players to seed them in order, drag to reorder, × to unseed, "Top N by rating" chips (the usual
   count is marked), Clear. After saving, the preview is rebuilt with the same draw code. Helpers live
   in `features/tournaments/seeding.ts`, tested in `seeding.test.ts`.
+- Released: fast-forwarded into `main` and pushed (Render redeployed the API; the seeds endpoint
+  answers in production); `npm run web:deploy` run, https://radsadi26-project-x.expo.app updated.
+  No migration needed. Android app not rebuilt.
 
 ### 2026-11-26: Tento brand, animated splash, loader, Tento Rating (main `b3605e1`)
 - Why: the app is now **Tento** (brand kit `Tento Brand Kit.html`).
