@@ -71,6 +71,15 @@ export const updateEntrySchema = z
   })
   .refine((v) => Object.values(v).some((x) => x !== undefined), { message: 'Nothing to change' });
 
+/** Replaces every seed in an event: listed entries get these seeds, all others become unseeded. */
+export const setSeedsSchema = z.object({
+  seeds: z
+    .array(z.object({ entryId: z.uuid(), seed: z.number().int().min(1).max(512) }))
+    .max(512)
+    .refine((list) => new Set(list.map((s) => s.entryId)).size === list.length, { message: 'An entry is listed twice' })
+    .refine((list) => new Set(list.map((s) => s.seed)).size === list.length, { message: 'Each seed number can be used once' }),
+});
+
 export const drawSchema = z.object({
   /** Reproducible draw: the same seed gives the same draw for the same entries. */
   randomSeed: z.number().int().min(0).max(2 ** 31).optional(),

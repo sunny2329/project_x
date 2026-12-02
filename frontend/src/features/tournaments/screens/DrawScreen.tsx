@@ -1,11 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import {View} from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useResource } from '@/shared/hooks/useResource';
 import { useSubmit } from '@/shared/hooks/useSubmit';
 import { sportText, useTheme, withAlpha } from '@/shared/theme';
 import { Button, D, EmptyState, Field, Header, Icon, Label, Loading, Notice, Row, Screen, Sheet, showAlert, T, TextButton } from '@/shared/ui';
 import { tournamentsApi } from '../api/tournaments.api';
+import { SeedingSheet } from '../components/SeedingSheet';
 import { drawSummary, fixtureSide } from '../components/TournamentBits';
 import type { DrawPreview, EventDetail } from '../types';
 
@@ -161,8 +162,10 @@ export default function DrawScreen() {
   const [preview, setPreview] = useState<DrawPreview | null>(null);
   const [codeOpen, setCodeOpen] = useState(false);
   const [code, setCode] = useState('');
+  const [seedingOpen, setSeedingOpen] = useState(false);
   const shuffle = useSubmit();
   const save = useSubmit();
+  const seeding = useSubmit();
 
   const e = event.data?.event;
   const drawn = !!e && e.stages.length > 0;
@@ -189,7 +192,9 @@ export default function DrawScreen() {
     );
   }
 
-  const approved = e.entries.filter((x) => x.status === 'approved').length;
+  const approvedEntries = e.entries.filter((x) => x.status === 'approved');
+  const approved = approvedEntries.length;
+  const seedCount = approvedEntries.filter((x) => x.seed !== null).length;
   const qualifiers = e.drawFormat === 'groups_knockout' ? Number(e.drawConfig.qualifiersPerGroup ?? 2) : 0;
   const stage = preview?.preview[0];
   const played = e.fixtures.some((f) => f.status === 'completed' || f.status === 'live');
@@ -199,6 +204,15 @@ export default function DrawScreen() {
       if (!preview) return;
       await tournamentsApi.draw(id, preview.randomSeed);
       router.replace({ pathname: '/tournament/[id]/schedule', params: { id: e.tournament.id, event: e.id } });
+    });
+
+  // Same draw code after re-seeding, so only the seeding changes in the preview.
+  const saveSeeds = (seeds: { entryId: string; seed: number }[]) =>
+    void seeding.submit(async () => {
+      const r = await tournamentsApi.setSeeds(id, seeds);
+      event.setData(r);
+      setSeedingOpen(false);
+      load(preview?.randomSeed);
     });
 
   const reset = () =>
@@ -253,6 +267,23 @@ export default function DrawScreen() {
         </Row>
       ) : null}
 
+      {!drawn ? (
+        <Pressable accessibilityRole="button" accessibilityLabel="Edit seeding" onPress={() => setSeedingOpen(true)} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
+          <Row gap={10} style={{ paddingVertical: 12, paddingHorizontal: 14, borderRadius: 12, backgroundColor: colors.surface }}>
+            <Icon name="sliders" size={18} color={colors.soft} />
+            <View style={{ flex: 1 }}>
+              <T size={14} w={600}>
+                Seeding · {seedCount ? `${seedCount} seeded` : 'none'}
+              </T>
+              <T size={12} color={colors.muted}>
+                {seedCount ? 'Manual. Tap to change the order or seed by rating.' : 'Everyone is shuffled. Tap to pick seeds yourself or by rating.'}
+              </T>
+            </View>
+            <Icon name="chevronRight" size={18} color={colors.muted} />
+          </Row>
+        </Pressable>
+      ) : null}
+
       {shuffle.formError || save.formError ? <Notice tone="error" icon="alert" text={(shuffle.formError ?? save.formError)!} /> : null}
 
       {drawn ? (
@@ -281,6 +312,8 @@ export default function DrawScreen() {
           </Row>
         )
       ) : null}
+
+      {seedingOpen ? <SeedingSheet entries={approvedEntries} onClose={() => setSeedingOpen(false)} onSave={saveSeeds} saving={seeding.submitting} error={seeding.formError} /> : null}
 
       <Sheet visible={codeOpen} onClose={() => setCodeOpen(false)}>
         <T size={20} w={700}>

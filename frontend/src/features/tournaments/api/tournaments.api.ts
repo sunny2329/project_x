@@ -4,7 +4,7 @@ import { env } from '@/shared/config/env';
 import type { DrawPreview, EventDetail, FixtureView, MyMatches, StaffRole, Tiebreaker, Tournament, TournamentListItem, Visibility } from '../types';
 
 const auth = { authenticated: true } as const;
-const send = (method: 'POST' | 'PATCH' | 'DELETE', body?: unknown) => ({ method, body, authenticated: true });
+const send = (method: 'POST' | 'PUT' | 'PATCH' | 'DELETE', body?: unknown) => ({ method, body, authenticated: true });
 
 export interface NewTournament {
   name: string;
@@ -56,6 +56,8 @@ export const tournamentsApi = {
     apiRequest<{ event: EventDetail }>(`/api/v1/entries/${entryId}`, send('PATCH', body)),
   /** Entries that haven't played; in a running draw the opponent moves on. */
   deleteEntry: (entryId: string) => apiRequest<{ event: EventDetail }>(`/api/v1/entries/${entryId}`, send('DELETE')),
+  /** Manual seeding before the draw: replaces every seed (entries left out become unseeded). */
+  setSeeds: (id: string, seeds: { entryId: string; seed: number }[]) => apiRequest<{ event: EventDetail }>(`/api/v1/tournament-events/${id}/seeds`, send('PUT', { seeds })),
   previewDraw: (id: string, randomSeed?: number) =>
     apiRequest<DrawPreview>(`/api/v1/tournament-events/${id}/draw`, send('POST', { preview: true, ...(randomSeed !== undefined ? { randomSeed } : {}) })),
   draw: (id: string, randomSeed: number) => apiRequest<{ event: EventDetail; randomSeed: number }>(`/api/v1/tournament-events/${id}/draw`, send('POST', { randomSeed })),

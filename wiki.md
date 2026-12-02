@@ -406,7 +406,7 @@ took ~3 s. Decided: move Neon to Singapore (ap-southeast-1, ~70 ms) and add Redi
 | Players | `GET /players?q=`, `GET /players/me`, `GET/POST /players/guests`, `POST /players/claim` |
 | Matches | `POST /matches` (`{sport, format, rulesetId?, rulesOverride?, sides:[{name?, color?, players:[{userId}|{playerId}|{guest}, jerseyNumber?]}], manualScores?}`; `color` `#RRGGBB`, shirt numbers 0-99 unique per side), `GET /matches/live`, `GET /matches/pending-confirmations`, `GET /matches/:id`, `POST /matches/:id/events` (`{event, version, clientEventId?}`), `/undo`, `/complete`, `/retire`, `/walkover`, `/abandon`, `/confirm`, `/scorers` |
 | Tournaments | `GET/POST /tournaments`, `GET/PATCH /tournaments/:id`, `POST /tournaments/:id/{staff,courts,events}`, `DELETE /tournaments/:id/staff/:userId/:role`, `POST /courts/:id/scorers` |
-| Categories | `GET/PATCH /tournament-events/:id`, `POST /tournament-events/:id/entries`, `POST /tournament-events/:id/draw` (`{preview?, randomSeed?}`), `DELETE /tournament-events/:id/draw`, `PATCH /entries/:id` (approve, seed, withdraw, `name`, `players`), `DELETE /entries/:id` (entries that haven't played) |
+| Categories | `GET/PATCH /tournament-events/:id`, `POST /tournament-events/:id/entries`, `PUT /tournament-events/:id/seeds` (manual seeding before the draw: `{seeds:[{entryId,seed}]}` replaces every seed, others unseeded; 409 `ALREADY_DRAWN`), `POST /tournament-events/:id/draw` (`{preview?, randomSeed?}`), `DELETE /tournament-events/:id/draw`, `PATCH /entries/:id` (approve, seed, withdraw, `name`, `players`), `DELETE /entries/:id` (entries that haven't played) |
 | Fixtures | `GET /fixtures/mine`, `GET/PATCH /fixtures/:id` (court, time), `POST /fixtures/:id/start`, `/walkover`, `/result` |
 | Public (no login) | `GET /public/matches/:shareToken`, `GET /public/tournaments/:slug`, `GET /public/tournament-events/:id`; pages `/s/:shareToken` (live scoreboard) and `/t/:slug` (brackets, fixtures, live scores, standings) |
 
@@ -622,6 +622,17 @@ Frontend (`frontend/.env`, template `frontend/.env.example`): `EXPO_PUBLIC_API_U
 
 ## Changelog
 
+### 2026-12-02: Manual seeding when making a draw (branch `feat/design-v2`, uncommitted)
+- Why: organizers wanted to pick seeds themselves before making the draw.
+- Backend: `PUT /tournament-events/:id/seeds` (`setSeedsSchema`, `TournamentsService.setSeeds`) sets
+  every seed in one transaction, so seeds can be swapped without breaking the one-seed-per-number rule.
+  Only approved entries in the same category; organizer only; refused once the draw is made. In OpenAPI.
+  Tests: `tournaments/__tests__/seeding.api.test.ts`.
+- Frontend: before the draw, DrawScreen shows a "Seeding" row that opens `components/SeedingSheet.tsx`:
+  tap players to seed them in order, drag to reorder, × to unseed, "Top N by rating" chips (the usual
+  count is marked), Clear. After saving, the preview is rebuilt with the same draw code. Helpers live
+  in `features/tournaments/seeding.ts`, tested in `seeding.test.ts`.
+
 ### 2026-11-26: Tento brand, animated splash, loader, Tento Rating (main `b3605e1`)
 - Why: the app is now **Tento** (brand kit `Tento Brand Kit.html`).
 - Frontend: new `shared/ui/Brand.tsx` (mark, app icon, wordmark, `Loader`) and `shared/ui/Splash.tsx`
@@ -640,7 +651,7 @@ Frontend (`frontend/.env`, template `frontend/.env.example`): `EXPO_PUBLIC_API_U
   JS splash update on the next export.
 - Released: fast-forwarded into `main` and pushed (Render redeployed the API: Swagger says "Tento
   API"); `npm run web:deploy` run, https://radsadi26-project-x.expo.app serves Tento; EAS Android
-  `preview` build (versionCode 5) queued: build `3d28d283-b6ca-4b52-a8dc-b91755fc3ac1`.
+  `preview` build (versionCode 5, commit `b3605e1`, so the faster splash) finished: build `3d28d283-b6ca-4b52-a8dc-b91755fc3ac1`. Web has the slower splash from `669a007`.
 
 ### 2026-11-20: Design v2 started; rating scale 1500; profile v2 (branch `feat/design-v2`)
 - Why: new design (`Project X App Design.html`, 19 screens) with a per-sport rating system and an

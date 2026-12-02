@@ -41,6 +41,7 @@ import {
   fixtureWalkoverSchema,
   scheduleFixtureSchema,
   updateEntrySchema,
+  setSeedsSchema,
   updateEventSchema,
   updateTournamentSchema,
 } from '../modules/tournaments/tournaments.validation.js';
@@ -514,6 +515,14 @@ const eventErrors = { 403: ['NOT_ORGANIZER'], 404: ['EVENT_NOT_FOUND'] };
 route('get', `${E}/:id`, { tag: 'Tournament categories', summary: 'Category with entries, stages, standings and fixtures', data: event, errors: { 404: ['EVENT_NOT_FOUND'] } });
 route('patch', `${E}/:id`, { tag: 'Tournament categories', summary: 'Update status, size, draw config or tiebreakers', body: updateEventSchema, data: event, errors: eventErrors });
 route('post', `${E}/:id/entries`, { tag: 'Tournament categories', summary: 'Enter a player, pair or team (organizers, or anyone while registration is open)', body: addEntrySchema, status: 201, data: event, errors: { ...eventErrors, 409: ['REGISTRATION_CLOSED', 'EVENT_FULL'] } });
+route('put', `${E}/:id/seeds`, {
+  tag: 'Tournament categories',
+  summary: 'Manual seeding: set every seed at once (before the draw)',
+  description: 'Listed approved entries get these seeds; every other entry in the category becomes unseeded. An empty list clears all seeds.',
+  body: setSeedsSchema,
+  data: event,
+  errors: { ...eventErrors, 409: ['ALREADY_DRAWN'] },
+});
 route('post', `${E}/:id/draw`, {
   tag: 'Tournament categories',
   summary: 'Make the draw from approved entries (or preview it)',

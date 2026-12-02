@@ -40,6 +40,7 @@ import type {
   createTournamentSchema,
   scheduleFixtureSchema,
   updateEntrySchema,
+  setSeedsSchema,
   updateEventSchema,
   updateTournamentSchema,
 } from './tournaments.validation.js';
@@ -583,6 +584,25 @@ export class TournamentsService implements MatchDecidedHook {
       }
     }).catch(seedClash);
     return this.eventDetail(userId, entry.eventId);
+  }
+
+  /**
+   * Manual seeding before the draw: sets every seed in the event at once (listed entries get their
+   * seed, the rest become unseeded), so seeds can be swapped without tripping the one-seed rule.
+   */
+  async setSeeds(userId: string, eventId: string, input: z.infer<typeof setSeedsSchema>) {
+    const event = await this.eventWithTournament(eventId);
+    await this.assertOrganizer(userId, event.tournamentId);
+    if (await this.db.tournamentStage.count({ where: { eventId } })) throw AppError.conflict('ALREADY_DRAWN', 'Seeds are fixed once the draw is made.');
+    const ids = input.seeds.map((s) => s.entryId);
+    const found = await this.db.tournamentEntry.findMany({ where: { id: { in: ids }, eventId }, select: { id: true, status: true } });
+    if (found.length !== ids.length) throw invalid('seeds', 'Every seeded entry must be in this category');
+    if (found.some((e) => e.status !== 'approved')) throw invalid('seeds', 'Only approved entries can be seeded');
+    await this.tx(async (tx) => {
+      await tx.tournamentEntry.updateMany({ where: { eventId, seed: { not: null } }, data: { seed: null } });
+      for (const s of input.seeds) await tx.tournamentEntry.update({ where: { id: s.entryId }, data: { seed: s.seed } });
+    }).catch(seedClash);
+    return this.eventDetail(userId, eventId);
   }
 
   /**
