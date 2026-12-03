@@ -284,6 +284,28 @@ export default function DrawScreen() {
         </Pressable>
       ) : null}
 
+      {drawn ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Change pairings"
+          onPress={() => router.push({ pathname: '/event/[id]/pairings', params: { id: e.id } })}
+          style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
+        >
+          <Row gap={10} style={{ paddingVertical: 12, paddingHorizontal: 14, borderRadius: 12, backgroundColor: colors.surface }}>
+            <Icon name="swap" size={18} color={colors.soft} />
+            <View style={{ flex: 1 }}>
+              <T size={14} w={600}>
+                Pairings · who plays whom
+              </T>
+              <T size={12} color={colors.muted}>
+                Swap opponents or move players between groups, any time before their match starts.
+              </T>
+            </View>
+            <Icon name="chevronRight" size={18} color={colors.muted} />
+          </Row>
+        </Pressable>
+      ) : null}
+
       {shuffle.formError || save.formError ? <Notice tone="error" icon="alert" text={(shuffle.formError ?? save.formError)!} /> : null}
 
       {drawn ? (

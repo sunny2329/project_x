@@ -1,5 +1,6 @@
 /*
- * Changing a draw that is already under way: late entries, withdrawals and removals.
+ * Changing a draw that is already under way: late entries, withdrawals, removals and the
+ * organizer's own pairings.
  *
  * Every change edits the slot sources of the fixtures that have not been played, then `rebuild`
  * works the whole bracket out again from those sources plus the results that stand. A change that
@@ -233,6 +234,61 @@ export function removeFromBracket(input: readonly BracketFixture[], entryId: str
     }
   }
   return { nodes: rebuild(nodes, options), removed };
+}
+
+/** One side of a fixture: the place an entry (or a bye, or a winner) takes. */
+export interface SlotRef {
+  fixtureKey: string;
+  slot: 1 | 2;
+}
+
+/**
+ * The organizer decides who plays whom: swaps what fills two places in a knockout bracket (an
+ * entry, a bye, "1st Group A", or the winner of an earlier match) and works the bracket out again.
+ * Both fixtures must be unplayed. A winner (or loser) can only move to a fixture in a later round
+ * than the match it comes from; the match it comes from is pointed at its new place. Swapping an
+ * entry that has already moved on through a bye is fine as long as its next match hasn't started.
+ */
+export function swapSlots<T extends BracketFixture>(input: readonly T[], a: SlotRef, b: SlotRef, options: RebuildOptions): T[] {
+  if (a.fixtureKey === b.fixtureKey && a.slot === b.slot) throw new TournamentError('INVALID_CONFIG', 'Pick two different places to swap.');
+  const byKey = new Map(input.map((n) => [n.key, n]));
+  const na = byKey.get(a.fixtureKey);
+  const nb = byKey.get(b.fixtureKey);
+  if (!na || !nb) throw new TournamentError('INVALID_CONFIG', 'That match is not in this bracket.');
+  if (fixed(na.key, options) || fixed(nb.key, options)) {
+    throw new TournamentError('CONFLICT', 'That match has started or finished, so who plays in it can’t change.');
+  }
+  const ia = a.slot - 1;
+  const ib = b.slot - 1;
+  const sa = na.slots[ia]!;
+  const sb = nb.slots[ib]!;
+  const canGo = (source: SlotSource, to: T) => {
+    if (source.kind !== 'winner' && source.kind !== 'loser') return;
+    const from = byKey.get(source.fixtureKey);
+    if (!from || from.round >= to.round) throw new TournamentError('INVALID_CONFIG', 'A winner can only move to a match in a later round.');
+  };
+  canGo(sa, nb);
+  canGo(sb, na);
+
+  const nodes = input.map((n): T => ({ ...n, slots: [...n.slots] as T['slots'], entries: [...n.entries] as T['entries'], byes: [...n.byes] as T['byes'] }));
+  const find = new Map(nodes.map((n) => [n.key, n]));
+  const xa = find.get(na.key)!;
+  const xb = find.get(nb.key)!;
+  // Entries and byes travel with their source, so a group-rank slot keeps the qualifier filled in.
+  const [ea, ya] = [xa.entries[ia]!, xa.byes[ia]!];
+  xa.slots[ia] = sb;
+  xa.entries[ia] = xb.entries[ib]!;
+  xa.byes[ia] = xb.byes[ib]!;
+  xb.slots[ib] = sa;
+  xb.entries[ib] = ea;
+  xb.byes[ib] = ya;
+  const relink = (source: SlotSource, to: SlotRef) => {
+    if (source.kind === 'winner') find.get(source.fixtureKey)!.next = { ...to };
+    if (source.kind === 'loser') find.get(source.fixtureKey)!.loserNext = { ...to };
+  };
+  relink(sb, a);
+  relink(sa, b);
+  return rebuild(nodes, options);
 }
 
 export interface GroupFixtureSlot {

@@ -91,6 +91,8 @@ export interface FixtureView {
   status: FixtureStatus;
   entries: (FixtureEntry | null)[];
   placeholders: (string | null)[];
+  /** Where each side comes from (pairings editor): an entry, a bye, the winner/loser of an earlier match, or a group place. */
+  slotKinds: ('entry' | 'bye' | 'winner' | 'loser' | 'group_rank')[];
   winnerEntryId: string | null;
   court: { id: string; name: string; scorers: { userId: string; name: string | null }[] } | null;
   scheduledAt: string | null;

@@ -406,7 +406,7 @@ took ~3 s. Decided: move Neon to Singapore (ap-southeast-1, ~70 ms) and add Redi
 | Players | `GET /players?q=`, `GET /players/me`, `GET/POST /players/guests`, `POST /players/claim` |
 | Matches | `POST /matches` (`{sport, format, rulesetId?, rulesOverride?, sides:[{name?, color?, players:[{userId}|{playerId}|{guest}, jerseyNumber?]}], manualScores?}`; `color` `#RRGGBB`, shirt numbers 0-99 unique per side), `GET /matches/live`, `GET /matches/pending-confirmations`, `GET /matches/:id`, `POST /matches/:id/events` (`{event, version, clientEventId?}`), `/undo`, `/complete`, `/retire`, `/walkover`, `/abandon`, `/confirm`, `/scorers` |
 | Tournaments | `GET/POST /tournaments`, `GET/PATCH /tournaments/:id`, `POST /tournaments/:id/{staff,courts,events}`, `DELETE /tournaments/:id/staff/:userId/:role`, `POST /courts/:id/scorers` |
-| Categories | `GET/PATCH /tournament-events/:id`, `POST /tournament-events/:id/entries`, `PUT /tournament-events/:id/seeds` (manual seeding before the draw: `{seeds:[{entryId,seed}]}` replaces every seed, others unseeded; 409 `ALREADY_DRAWN`), `POST /tournament-events/:id/draw` (`{preview?, randomSeed?}`), `DELETE /tournament-events/:id/draw`, `PATCH /entries/:id` (approve, seed, withdraw, `name`, `players`), `DELETE /entries/:id` (entries that haven't played) |
+| Categories | `GET/PATCH /tournament-events/:id`, `POST /tournament-events/:id/entries`, `PUT /tournament-events/:id/seeds` (manual seeding before the draw: `{seeds:[{entryId,seed}]}` replaces every seed, others unseeded; 409 `ALREADY_DRAWN`), `POST /tournament-events/:id/pairings/swap` (organizer pairings after the draw: `{slots:[{fixtureId,slot},{fixtureId,slot}]}` swaps two knockout places, `{entries:[a,b]}` swaps two entries between groups; played/live matches never change; 409 `NOT_DRAWN`/`DRAW_LOCKED`/`EVENT_FINISHED`), `POST /tournament-events/:id/draw` (`{preview?, randomSeed?}`), `DELETE /tournament-events/:id/draw`, `PATCH /entries/:id` (approve, seed, withdraw, `name`, `players`), `DELETE /entries/:id` (entries that haven't played) |
 | Fixtures | `GET /fixtures/mine`, `GET/PATCH /fixtures/:id` (court, time), `POST /fixtures/:id/start`, `/walkover`, `/result` |
 | Public (no login) | `GET /public/matches/:shareToken`, `GET /public/tournaments/:slug`, `GET /public/tournament-events/:id`; pages `/s/:shareToken` (live scoreboard) and `/t/:slug` (brackets, fixtures, live scores, standings) |
 
@@ -621,6 +621,23 @@ Frontend (`frontend/.env`, template `frontend/.env.example`): `EXPO_PUBLIC_API_U
   the test harness must be rewritten to build an isolated copy of the `project_x` tables.
 
 ## Changelog
+
+### 2026-12-03: Organizer pairings: choose who plays whom, any time (branch `feat/design-v2`, uncommitted)
+- Why: organizers wanted to decide who plays whom themselves and keep changing it during the tournament.
+- Engine: `swapSlots` in `engine/tournament/edit.ts` swaps what fills two knockout places (entry, bye,
+  group qualifier, or winner/loser of an earlier match), re-points the feeding match's `next`/`loserNext`
+  and runs `rebuild`. A winner only moves to a later round than the match it comes from; anything that
+  would change a live or played match is refused. Tests in `edit.test.ts`.
+- Backend: `POST /tournament-events/:id/pairings/swap` (`swapPairingSchema`, `TournamentsService.swapPairing`).
+  `slots`: knockout swap (also re-pairs semi-finals after quarter-finals, moves an entry into a bye).
+  `entries`: swap two approved entries between groups before either has played a group match
+  (group membership and their unplayed group fixtures). Locks the event's fixtures like `startFixture`.
+  Organizer only. `FixtureView.slotKinds` tells the app where each side comes from. In OpenAPI.
+  Tests: `tournaments/__tests__/pairings.api.test.ts`.
+- Frontend: new `event/[id]/pairings` (`PairingsScreen`), opened from the saved Draw screen ("Pairings ·
+  who plays whom"). Tap a player or "Winner of …" place, then the place to swap with (valid targets are
+  dashed); groups: tap players in two groups. Started/finished matches are greyed with a lock.
+  Helpers `features/tournaments/pairings.ts`, tested in `pairings.test.ts`.
 
 ### 2026-12-02: Manual seeding when making a draw (main `742ab41`)
 - Why: organizers wanted to pick seeds themselves before making the draw.

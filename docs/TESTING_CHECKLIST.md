@@ -483,6 +483,8 @@ Writes made when the match ended:
 | `draw` | Preview | `POST /tournament-events/:id/draw` `{preview: true}` | **nothing** |
 | `draw` | Make the draw | `POST …/draw` `{preview: false, randomSeed}` | **+ tournament_stages** · **+ stage_groups** · **+ stage_group_entries** · **+ fixtures**, then **~ fixtures** (next / loser-next links, entries, status ready/bye/pending) · **~ tournament_events.status = drawn** |
 | `draw` | Reset | `DELETE …/draw` | **− tournament_stages**, which cascades to **− stage_groups, stage_group_entries, fixtures** · **~ tournament_events.status = registration_closed** |
+| `pairings` | Swap two knockout places (Draw → Pairings) | `POST /tournament-events/:id/pairings/swap` `{slots}` | **~ fixtures** (entry sources / entries / status; next / loser-next links of the matches feeding them) |
+| `pairings` | Swap two players between groups | `POST /tournament-events/:id/pairings/swap` `{entries}` | **− / + stage_group_entries** · **~ fixtures** (their unplayed group matches) |
 | `bracket` / `groups` / `podium` | View | `GET /tournament-events/:id` | — · 📱 share on the podium |
 | `entries` | Late entry after the draw (organizer, + button) | `POST /tournament-events/:id/entries` | as §28 (approved) · knockout: **~ fixtures** (a free bye filled) or **+ fixtures** (play-in, round 0) and **~ fixtures** (the slot it feeds) · groups: **+ stage_group_entries** · **+ fixtures** (one per member, per leg) · **~ tournament_events.max_entries** when it goes over |
 | `entries` | Approve a pending sign-up after the draw | `PATCH /entries/:id` `{status: approved}` | as a late entry |
@@ -498,6 +500,11 @@ Writes made when the match ended:
 - [ ] Change players: someone already in another entry → validation error; wrong number of players → validation error; non-organizer → 403
 - [ ] The same seed gives the same draw; byes advance automatically
 - [ ] Reset after a fixture has started → error
+- [ ] Pairings: swap two first-round players → both matches show the new opponents; tap both sides of one match → sides flip
+- [ ] Pairings: move a player into a bye → the bye-holder now plays, the player left alone shows ADV
+- [ ] Pairings: after the quarter-finals, swap semi-final places → new semi-finals; results stay; the winner reaches the final
+- [ ] Pairings: groups → swap players in two groups before they play; once played they show a lock (`DRAW_LOCKED`); same group → validation error
+- [ ] Pairings: live / played matches are greyed with a lock and can't be picked; finished event → `EVENT_FINISHED`; non-organizer → 403
 
 #### 32. `fixture/[id]` (FixtureScreen) and `fixture/[id]/result` (FixtureResultScreen)
 | Action | API | Writes | Redis |

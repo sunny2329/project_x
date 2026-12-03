@@ -16,7 +16,7 @@ function fixture(over: Partial<FixtureView>): FixtureView {
   return {
     id: 'f', eventId: 'e1', event: { id: 'e1', name: "Men's Singles", sport: { slug: 'badminton', name: 'Badminton', accentColor: '#A855F7' } },
     stageId: 's', stageName: 'Knockout', stageType: 'knockout', groupId: null, groupName: null, round: 1, position: 1,
-    roundName: 'Quarter-final', status: 'ready', entries: [], placeholders: [], winnerEntryId: null, court: null,
+    roundName: 'Quarter-final', status: 'ready', entries: [], placeholders: [], slotKinds: [], winnerEntryId: null, court: null,
     scheduledAt: null, match: null, nextFixtureId: null, next: null, ...over,
   };
 }

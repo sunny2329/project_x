@@ -42,6 +42,7 @@ import {
   scheduleFixtureSchema,
   updateEntrySchema,
   setSeedsSchema,
+  swapPairingSchema,
   updateEventSchema,
   updateTournamentSchema,
 } from '../modules/tournaments/tournaments.validation.js';
@@ -523,6 +524,15 @@ route('put', `${E}/:id/seeds`, {
   data: event,
   errors: { ...eventErrors, 409: ['ALREADY_DRAWN'] },
 });
+route('post', `${E}/:id/pairings/swap`, {
+  tag: 'Tournament categories',
+  summary: 'Organizer pairings: swap who plays whom (any time after the draw)',
+  description:
+    '`slots`: swap what fills two places in the knockout (an entry, a bye, a group qualifier or the winner of an earlier match; a winner only moves to a later round). `entries`: swap two entries between groups before either has played a group match. Live and played matches never change.',
+  body: swapPairingSchema,
+  data: event,
+  errors: { ...eventErrors, 409: ['NOT_DRAWN', 'DRAW_LOCKED', 'EVENT_FINISHED'] },
+});
 route('post', `${E}/:id/draw`, {
   tag: 'Tournament categories',
   summary: 'Make the draw from approved entries (or preview it)',
@@ -996,6 +1006,7 @@ const schemas: Record<string, Schema> = {
     status: enumOf('pending', 'ready', 'live', 'completed', 'bye', 'cancelled'),
     entries: arrayOf(nullable(obj(named))),
     placeholders: { ...arrayOf(nullable(str)), description: 'What fills an empty slot: "Winner of Semi-final 1", "1st Group A", "Bye"' },
+    slotKinds: { ...arrayOf(str), description: 'Where each side comes from: entry, bye, winner, loser or group_rank' },
     winnerEntryId: nullable(uuid),
     court: nullable(obj(named)),
     scheduledAt: nullable(dateTime),

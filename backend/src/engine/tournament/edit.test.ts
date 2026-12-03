@@ -10,6 +10,7 @@ import {
   recordOutcome,
   removeFromBracket,
   seededRandom,
+  swapSlots,
   TournamentError,
   type BracketFixture,
   type Decided,
@@ -165,6 +166,98 @@ describe('taking an entry out of a knockout', () => {
     // The final waits for e2 v e3 and the winner gets the title by bye.
     const done = play(next, 's1-r1-p2', 'e2');
     expect(at(done, 's1-r2-p1')).toMatchObject({ status: 'bye', winnerEntryId: 'e2' });
+  });
+});
+
+describe('organizer pairings in a knockout', () => {
+  const s = (fixtureKey: string, slot: 1 | 2) => ({ fixtureKey, slot });
+
+  it('swaps two first-round entries so they meet different opponents', () => {
+    const nodes = bracket(8);
+    const [a, b] = [at(nodes, 's1-r1-p1').entries, at(nodes, 's1-r1-p2').entries];
+    const next = swapSlots(nodes, s('s1-r1-p1', 2), s('s1-r1-p2', 2), state(nodes));
+    expect(at(next, 's1-r1-p1')).toMatchObject({ status: 'ready', entries: [a[0], b[1]] });
+    expect(at(next, 's1-r1-p2')).toMatchObject({ status: 'ready', entries: [b[0], a[1]] });
+    expect(at(next, 's1-r1-p1').slots[1]).toEqual({ kind: 'entry', entryId: b[1] });
+  });
+
+  it('flips the two sides of one fixture', () => {
+    const nodes = bracket(4);
+    const next = swapSlots(nodes, s('s1-r1-p1', 1), s('s1-r1-p1', 2), state(nodes));
+    expect(at(next, 's1-r1-p1').entries).toEqual(['e4', 'e1']);
+  });
+
+  it('moves an entry into a bye: the bye-holder now plays and the other side advances', () => {
+    // 6 in an 8 draw: e1 and e2 have byes and wait in round 2.
+    const nodes = bracket(6);
+    const byeFixture = nodes.find((n) => n.round === 1 && n.entries.includes('e1'))!;
+    const byeSlot = (byeFixture.slots.findIndex((x) => x.kind === 'bye') + 1) as 1 | 2;
+    const playing = nodes.find((n) => n.round === 1 && n.status === 'ready')!;
+    const moved = playing.entries[1]!;
+    const next = swapSlots(nodes, s(byeFixture.key, byeSlot), s(playing.key, 2), state(nodes));
+    expect(at(next, byeFixture.key)).toMatchObject({ status: 'ready' });
+    expect(at(next, byeFixture.key).entries).toEqual(expect.arrayContaining(['e1', moved]));
+    // The entry left alone gets the bye and goes straight to round 2.
+    expect(at(next, playing.key)).toMatchObject({ status: 'bye', winnerEntryId: playing.entries[0] });
+    expect(next.find((n) => n.round === 2 && n.entries.includes('e1'))).toBeUndefined();
+  });
+
+  it('re-pairs the semi-finals after the quarter-finals are played', () => {
+    let nodes = bracket(8);
+    for (const key of ['s1-r1-p1', 's1-r1-p2', 's1-r1-p3', 's1-r1-p4']) nodes = play(nodes, key, at(nodes, key).entries[0]!);
+    const sf1 = at(nodes, 's1-r2-p1').entries;
+    const sf2 = at(nodes, 's1-r2-p2').entries;
+    const next = swapSlots(nodes, s('s1-r2-p1', 2), s('s1-r2-p2', 1), state(nodes));
+    expect(at(next, 's1-r2-p1').entries).toEqual([sf1[0], sf2[0]]);
+    expect(at(next, 's1-r2-p2').entries).toEqual([sf1[1], sf2[1]]);
+    // The quarter-final keeps its result and now feeds the other semi-final.
+    const qf = next.find((n) => n.round === 1 && n.winnerEntryId === sf2[0])!;
+    expect(qf).toMatchObject({ status: 'completed', next: { fixtureKey: 's1-r2-p1', slot: 2 } });
+    // And results keep flowing to the new places.
+    const done = play(next, 's1-r2-p1', sf2[0]!);
+    expect(at(done, 's1-r3-p1').entries[0]).toBe(sf2[0]);
+  });
+
+  it('re-pairs future rounds before they are known', () => {
+    const nodes = bracket(8);
+    const moved = (at(nodes, 's1-r2-p2').slots[1] as { fixtureKey: string }).fixtureKey;
+    const next = swapSlots(nodes, s('s1-r2-p1', 2), s('s1-r2-p2', 2), state(nodes));
+    expect(at(next, moved).next).toEqual({ fixtureKey: 's1-r2-p1', slot: 2 });
+    // Whoever wins the moved quarter-final now lands in semi-final 1.
+    const winner = at(next, moved).entries[0]!;
+    expect(at(play(next, moved, winner), 's1-r2-p1').entries[1]).toBe(winner);
+  });
+
+  it('refuses to change a match that is live or played', () => {
+    let nodes = bracket(8);
+    nodes = play(nodes, 's1-r1-p1', 'e1');
+    expect(() => swapSlots(nodes, s('s1-r1-p1', 2), s('s1-r1-p2', 2), state(nodes))).toThrow(/started or finished/);
+    const live = bracket(8).map((n) => (n.key === 's1-r1-p3' ? { ...n, status: 'live' as const } : n));
+    expect(() => swapSlots(live, s('s1-r1-p3', 1), s('s1-r1-p4', 1), state(live))).toThrow(/started or finished/);
+  });
+
+  it('refuses a swap that would change a match already played further on', () => {
+    // e1 moved on through a bye and has already played round 2; its bye line can't change now.
+    let nodes = bracket(6);
+    const byeFixture = nodes.find((n) => n.round === 1 && n.entries.includes('e1'))!;
+    const r2 = nodes.find((n) => n.round === 2 && n.entries.includes('e1'))!;
+    const feeder = nodes.find((n) => n.next?.fixtureKey === r2.key && n.key !== byeFixture.key)!;
+    nodes = play(nodes, feeder.key, feeder.entries[0]!);
+    nodes = play(nodes, r2.key, 'e1');
+    const other = nodes.find((n) => n.round === 1 && n.status === 'ready')!;
+    const slot = (byeFixture.slots.findIndex((x) => x.kind === 'entry') + 1) as 1 | 2;
+    expect(() => swapSlots(nodes, s(byeFixture.key, slot), s(other.key, 1), state(nodes))).toThrow(TournamentError);
+  });
+
+  it('refuses to send a winner to the same or an earlier round', () => {
+    const nodes = bracket(8);
+    expect(() => swapSlots(nodes, s('s1-r2-p1', 1), s('s1-r1-p1', 1), state(nodes))).toThrow(/later round/);
+  });
+
+  it('refuses the same place twice and unknown fixtures', () => {
+    const nodes = bracket(4);
+    expect(() => swapSlots(nodes, s('s1-r1-p1', 1), s('s1-r1-p1', 1), state(nodes))).toThrow(/two different/);
+    expect(() => swapSlots(nodes, s('nope', 1), s('s1-r1-p1', 1), state(nodes))).toThrow(/not in this bracket/);
   });
 });
 

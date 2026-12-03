@@ -18,6 +18,7 @@ import {
   scheduleFixtureSchema,
   updateEntrySchema,
   setSeedsSchema,
+  swapPairingSchema,
   updateEventSchema,
   updateTournamentSchema,
 } from './tournaments.validation.js';
@@ -78,6 +79,9 @@ export function createTournamentRouters(service: TournamentsService, requireAuth
   });
   events.put('/:id/seeds', validateBody(setSeedsSchema), async (req, res) => {
     sendSuccess(res, { event: await service.setSeeds(me(req), id(req.params.id, 'event'), req.body) });
+  });
+  events.post('/:id/pairings/swap', validateBody(swapPairingSchema), async (req, res) => {
+    sendSuccess(res, { event: await service.swapPairing(me(req), id(req.params.id, 'event'), req.body) });
   });
   events.post('/:id/draw', validateBody(drawSchema), async (req, res) => {
     sendSuccess(res, await service.draw(me(req), id(req.params.id, 'event'), req.body));

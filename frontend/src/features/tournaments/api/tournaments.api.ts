@@ -58,6 +58,9 @@ export const tournamentsApi = {
   deleteEntry: (entryId: string) => apiRequest<{ event: EventDetail }>(`/api/v1/entries/${entryId}`, send('DELETE')),
   /** Manual seeding before the draw: replaces every seed (entries left out become unseeded). */
   setSeeds: (id: string, seeds: { entryId: string; seed: number }[]) => apiRequest<{ event: EventDetail }>(`/api/v1/tournament-events/${id}/seeds`, send('PUT', { seeds })),
+  /** Organizer pairings after the draw: swap two places in the knockout, or two entries between groups. Played and live matches never change. */
+  swapPairing: (id: string, body: { slots: [{ fixtureId: string; slot: 1 | 2 }, { fixtureId: string; slot: 1 | 2 }] } | { entries: [string, string] }) =>
+    apiRequest<{ event: EventDetail }>(`/api/v1/tournament-events/${id}/pairings/swap`, send('POST', body)),
   previewDraw: (id: string, randomSeed?: number) =>
     apiRequest<DrawPreview>(`/api/v1/tournament-events/${id}/draw`, send('POST', { preview: true, ...(randomSeed !== undefined ? { randomSeed } : {}) })),
   draw: (id: string, randomSeed: number) => apiRequest<{ event: EventDetail; randomSeed: number }>(`/api/v1/tournament-events/${id}/draw`, send('POST', { randomSeed })),

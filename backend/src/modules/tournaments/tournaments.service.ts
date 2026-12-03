@@ -19,6 +19,7 @@ import {
   rankGroup,
   recordOutcome,
   seededRandom,
+  swapSlots,
   TournamentError,
   type DrawPlan,
   type FixtureNode,
@@ -41,6 +42,7 @@ import type {
   scheduleFixtureSchema,
   updateEntrySchema,
   setSeedsSchema,
+  swapPairingSchema,
   updateEventSchema,
   updateTournamentSchema,
 } from './tournaments.validation.js';
@@ -101,6 +103,8 @@ export interface FixtureView {
   entries: Array<FixtureEntryView | null>;
   /** What fills an empty slot: "Winner of Semi-final 1", "1st Group A", "Bye". */
   placeholders: Array<string | null>;
+  /** Where each side comes from: entry, bye, winner, loser or group_rank (for the pairings editor). */
+  slotKinds: Array<SlotSource['kind']>;
   winnerEntryId: string | null;
   court: { id: string; name: string; scorers: Array<{ userId: string; name: string | null }> } | null;
   scheduledAt: string | null;
@@ -603,6 +607,89 @@ export class TournamentsService implements MatchDecidedHook {
       for (const s of input.seeds) await tx.tournamentEntry.update({ where: { id: s.entryId }, data: { seed: s.seed } });
     }).catch(seedClash);
     return this.eventDetail(userId, eventId);
+  }
+
+  /**
+   * The organizer decides who plays whom, any time during the event. `slots`: swap what fills two
+   * places in the knockout (entries, byes, qualifiers or winners of earlier matches). `entries`:
+   * swap two entries between groups before either has played a group match. Matches that are live
+   * or played never change; the bracket and next-match links are worked out again.
+   */
+  async swapPairing(userId: string, eventId: string, input: z.infer<typeof swapPairingSchema>) {
+    const event = await this.eventWithTournament(eventId);
+    await this.assertOrganizer(userId, event.tournamentId);
+    assertNotFinished(event.status);
+    if (!(await this.db.tournamentStage.count({ where: { eventId } }))) throw AppError.conflict('NOT_DRAWN', 'Make the draw first, then change the pairings.');
+    await this.tx(async (tx) => {
+      // Same lock startFixture takes, so a match can't start halfway through a swap.
+      await tx.$queryRaw`SELECT f.id FROM fixtures f JOIN tournament_stages s ON s.id = f.stage_id WHERE s.event_id = ${eventId}::uuid FOR UPDATE OF f`;
+      if (input.entries) await this.swapGroupEntries(tx, eventId, input.entries[0], input.entries[1]);
+      else await this.swapBracketSlots(tx, eventId, input.slots!);
+    });
+    return this.eventDetail(userId, eventId);
+  }
+
+  private async swapBracketSlots(tx: DbTx, eventId: string, slots: Array<{ fixtureId: string; slot: 1 | 2 }>): Promise<void> {
+    const nodes = await this.loadNodes(tx, eventId);
+    const [a, b] = slots.map((x) => nodes.find((n) => n.key === x.fixtureId));
+    if (!a || !b) throw invalid('slots', 'Both matches must be in this category');
+    if (a.stageType !== 'knockout' || b.stageType !== 'knockout') {
+      throw invalid('slots', 'Group matches are everyone against everyone: move players between groups instead');
+    }
+    if (a.stageId !== b.stageId) throw invalid('slots', 'Both matches must be in the same bracket');
+    const before = new Map<string, FixtureNode>(nodes.map((n) => [n.key, n]));
+    const knockout = nodes.filter((n) => n.stageId === a.stageId);
+    let result: EventNode[];
+    try {
+      result = swapSlots(knockout, { fixtureKey: a.key, slot: slots[0]!.slot }, { fixtureKey: b.key, slot: slots[1]!.slot }, await this.rebuildOptions(tx, eventId, nodes));
+    } catch (error) {
+      engineError(error);
+    }
+    const byKey = new Map(result.map((n) => [n.key, n]));
+    const next = nodes.map((n) => byKey.get(n.key) ?? n);
+    // Where winners (and losers) go next changes with the swap; saveNodes only writes slot state.
+    for (const n of next) {
+      const old = before.get(n.key)!;
+      if (JSON.stringify(old.next) === JSON.stringify(n.next) && JSON.stringify(old.loserNext) === JSON.stringify(n.loserNext)) continue;
+      await tx.fixture.update({
+        where: { id: n.key },
+        data: { nextFixtureId: n.next?.fixtureKey ?? null, nextFixtureSlot: n.next?.slot ?? null, loserNextFixtureId: n.loserNext?.fixtureKey ?? null, loserNextFixtureSlot: n.loserNext?.slot ?? null },
+      });
+    }
+    await this.commitNodes(tx, eventId, next, before);
+  }
+
+  private async swapGroupEntries(tx: DbTx, eventId: string, entryA: string, entryB: string): Promise<void> {
+    if (entryA === entryB) throw invalid('entries', 'Pick two different entries');
+    const rows = await tx.stageGroupEntry.findMany({
+      where: { entryId: { in: [entryA, entryB] }, group: { stage: { eventId, type: 'round_robin' } } },
+      include: { entry: { select: { status: true } }, group: { select: { id: true, stageId: true, name: true } } },
+    });
+    const ga = rows.find((r) => r.entryId === entryA);
+    const gb = rows.find((r) => r.entryId === entryB);
+    if (!ga || !gb) throw invalid('entries', 'Both entries must be in a group of this category');
+    if (ga.group.stageId !== gb.group.stageId) throw invalid('entries', 'Both entries must be in the same group stage');
+    if (ga.groupId === gb.groupId) throw invalid('entries', `Both are already in ${ga.group.name}`);
+    if (ga.entry.status !== 'approved' || gb.entry.status !== 'approved') throw invalid('entries', 'Withdrawn entries can’t be moved');
+    const fixtures = await tx.fixture.findMany({ where: { groupId: { in: [ga.groupId, gb.groupId] }, OR: [{ entry1Id: { in: [entryA, entryB] } }, { entry2Id: { in: [entryA, entryB] } }] } });
+    if (fixtures.some((f) => f.matchId || DONE.includes(f.status) || f.status === 'live')) {
+      throw AppError.conflict('DRAW_LOCKED', 'One of them has already played a group match, so they can’t change groups.');
+    }
+    const swap = (id: string | null) => (id === entryA ? entryB : id === entryB ? entryA : id);
+    const source = (s: Prisma.JsonValue) => {
+      const src = s as StoredSource;
+      return (src.kind === 'entry' ? { ...src, entryId: swap(src.entryId)! } : src) as Prisma.InputJsonValue;
+    };
+    await tx.stageGroupEntry.deleteMany({ where: { entryId: { in: [entryA, entryB] }, groupId: { in: [ga.groupId, gb.groupId] } } });
+    await tx.stageGroupEntry.createMany({
+      data: [
+        { groupId: gb.groupId, entryId: entryA, position: gb.position },
+        { groupId: ga.groupId, entryId: entryB, position: ga.position },
+      ],
+    });
+    for (const f of fixtures) {
+      await tx.fixture.update({ where: { id: f.id }, data: { entry1Id: swap(f.entry1Id), entry2Id: swap(f.entry2Id), entry1Source: source(f.entry1Source), entry2Source: source(f.entry2Source) } });
+    }
   }
 
   /**
@@ -1370,6 +1457,7 @@ export class TournamentsService implements MatchDecidedHook {
         status: r.status,
         entries: [entryView(r.entry1, sportId), entryView(r.entry2, sportId)],
         placeholders: [placeholder(r.entry1Source as StoredSource, r.entry1), placeholder(r.entry2Source as StoredSource, r.entry2)],
+        slotKinds: [(r.entry1Source as StoredSource).kind, (r.entry2Source as StoredSource).kind],
         winnerEntryId: r.winnerEntryId,
         court: r.court ? { id: r.court.id, name: r.court.name, scorers: r.court.scorers.map((x) => ({ userId: x.userId, name: scorerNames.get(x.userId) ?? null })) } : null,
         scheduledAt: r.scheduledAt?.toISOString() ?? null,

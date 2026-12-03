@@ -80,6 +80,19 @@ export const setSeedsSchema = z.object({
     .refine((list) => new Set(list.map((s) => s.seed)).size === list.length, { message: 'Each seed number can be used once' }),
 });
 
+const slotRef = z.object({ fixtureId: z.uuid(), slot: z.union([z.literal(1), z.literal(2)]) });
+
+/**
+ * Organizer pairings after the draw. `slots`: two places in the knockout to swap. `entries`: two
+ * entries to swap between groups. Exactly one of them.
+ */
+export const swapPairingSchema = z
+  .object({
+    slots: z.tuple([slotRef, slotRef]).optional(),
+    entries: z.tuple([z.uuid(), z.uuid()]).optional(),
+  })
+  .refine((v) => (v.slots === undefined) !== (v.entries === undefined), { message: 'Send either slots or entries' });
+
 export const drawSchema = z.object({
   /** Reproducible draw: the same seed gives the same draw for the same entries. */
   randomSeed: z.number().int().min(0).max(2 ** 31).optional(),
