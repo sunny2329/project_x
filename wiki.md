@@ -622,7 +622,7 @@ Frontend (`frontend/.env`, template `frontend/.env.example`): `EXPO_PUBLIC_API_U
 
 ## Changelog
 
-### 2026-12-03: Organizer pairings: choose who plays whom, any time (branch `feat/design-v2`, uncommitted)
+### 2026-12-03: Organizer pairings: choose who plays whom, any time (main `b8c3465`)
 - Why: organizers wanted to decide who plays whom themselves and keep changing it during the tournament.
 - Engine: `swapSlots` in `engine/tournament/edit.ts` swaps what fills two knockout places (entry, bye,
   group qualifier, or winner/loser of an earlier match), re-points the feeding match's `next`/`loserNext`
@@ -638,6 +638,9 @@ Frontend (`frontend/.env`, template `frontend/.env.example`): `EXPO_PUBLIC_API_U
   who plays whom"). Tap a player or "Winner of …" place, then the place to swap with (valid targets are
   dashed); groups: tap players in two groups. Started/finished matches are greyed with a lock.
   Helpers `features/tournaments/pairings.ts`, tested in `pairings.test.ts`.
+- Released: full backend suite green (320 tests), fast-forwarded into `main` and pushed (Render
+  redeployed: production OpenAPI lists `pairings/swap`); `npm run web:deploy` run,
+  https://radsadi26-project-x.expo.app updated. No migration needed. Android app not rebuilt.
 
 ### 2026-12-02: Manual seeding when making a draw (main `742ab41`)
 - Why: organizers wanted to pick seeds themselves before making the draw.
